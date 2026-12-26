@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f1df">
+<title>SuVichar – Quotes & Status Maker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Noto+Sans+Gurmukhi:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Noto+Sans+Oriya:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Sans+Ol+Chiki&display=swap');
+:root{--cream:#faf5e8;--paper:#fffaf0;--ink:#20243b;--navy:#171b3a;--gold:#e8b64e;--orange:#ed8735;--muted:#8b806d;--line:#e8dcc2;--shadow:0 8px 24px #5b47201a;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Noto Sans Devanagari","DM Sans",sans-serif;background:#eee8dc;color:var(--ink)}
+body{min-height:100dvh;display:flex;justify-content:center}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{width:100%;max-width:480px;height:100dvh;min-height:560px;background:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 40px #30240d22}
+.status{height:34px;flex:none;padding:8px 22px 0;display:flex;justify-content:space-between;font:600 12px "DM Sans";color:#222}
+.topbar{padding:12px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.greeting{font-size:22px;font-weight:800;color:#94713a;letter-spacing:-.5px}
+.subtle{color:var(--muted);font-size:12px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff9;display:grid;place-items:center;font-size:19px;color:var(--ink)}
+.screen{display:none;overflow-y:auto;overscroll-behavior:contain;flex:1;padding:0 18px 112px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}.screen.active{display:block}
+.search{height:48px;border:1px solid #ded1b5;background:#fffdf7;border-radius:13px;box-shadow:0 3px 8px #57441a12;display:flex;align-items:center;padding:0 14px;gap:10px;margin:6px 0 16px}
+.search span{font-size:19px;color:#a48b55}.search input{border:0;outline:0;background:transparent;width:100%;font-size:14px;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+.chip{border:1px solid #d9ceb8;border-radius:30px;padding:8px 13px;background:#fffaf0;font-size:12px;white-space:nowrap;color:#393447}
+.chip.active{background:linear-gradient(110deg,#e96e42,#efb33d);border-color:transparent;color:white;box-shadow:0 4px 10px #d9863833}
+.special{position:relative;overflow:hidden;border-radius:18px;padding:18px 17px 15px;color:white;background:radial-gradient(circle at 90% 8%,#f5a14d 0,transparent 38%),linear-gradient(120deg,#1a1d40 0%,#543047 55%,#a64d36 100%);border:2px solid #d7a84c;box-shadow:0 8px 18px #382a2424;margin:0 0 24px}
+.special:after{content:"✧  ❋  ✧";position:absolute;right:10px;top:8px;color:#ffcf7a55;font-size:30px;letter-spacing:8px;pointer-events:none}
+.tag{display:inline-block;background:linear-gradient(90deg,#d9a84c,#f2c76d);color:#4a3218;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;margin-bottom:12px}
+.quote-hi{font-size:20px;line-height:1.55;font-weight:700;position:relative;z-index:1}
+.quote-en{font:italic 12px "DM Sans";opacity:.9;margin:9px 0}
+.author{font-size:12px;opacity:.8;margin-bottom:14px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.action{border:1px solid #ffffff44;background:#ffffff22;color:white;border-radius:9px;padding:8px 10px;font-size:11px}
+.action.primary{background:linear-gradient(100deg,#f7c75d,#ef8734);color:#432b12;border:0;font-weight:700}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px}
+.section-head h2{font-size:18px;margin:0}.see{border:0;background:none;color:#9d8047;font-size:12px}
+.template-grid,.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.template{border-radius:15px;overflow:hidden;border:1px solid #d9c8a7;box-shadow:var(--shadow);background:#fff6e6;min-width:0}
+.template-art{height:142px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;position:relative;overflow:hidden}
+.template-art:before,.preview:before{content:"";position:absolute;inset:8px;border:1px solid #ffffff66;border-radius:10px;pointer-events:none}
+.template-art .art-text{font-size:19px;line-height:1.45;font-weight:800;position:relative;z-index:1}
+.template-tools{display:flex;justify-content:space-around;background:#211d39;color:white;padding:8px 4px;font-size:10px}
+.template-tools button{background:none;border:0;color:inherit;font-size:10px;padding:0}
+.art-sun{background:linear-gradient(140deg,#fff1c5,#f7c96d);color:#8f492c}
+.art-night{background:linear-gradient(145deg,#151b42,#56305e);color:#ffdfa0}
+.art-orange{background:linear-gradient(140deg,#ffcf52,#e95c2e);color:white}
+.art-diya{background:linear-gradient(140deg,#fff1b8,#ed9b37);color:#713b20}
+.art-blue{background:linear-gradient(140deg,#244d66,#1b244b);color:#fff2c4}
+.art-pink{background:linear-gradient(140deg,#a43e70,#42264e);color:#ffe4cf}
+.category{height:142px;border:1px solid #d5b77c;border-radius:16px;padding:14px;text-align:left;box-shadow:var(--shadow);color:#53391e;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.category:after{content:attr(data-emoji);position:absolute;right:10px;top:12px;font-size:48px;opacity:.32}
+.category strong{font-size:17px;z-index:1}.category small{font-size:12px;z-index:1}.category .count{font-size:10px;background:#fff8;border-radius:20px;padding:5px 9px;align-self:flex-start;z-index:1}
+.bottom{position:absolute;bottom:0;left:0;right:0;height:83px;padding:8px 9px calc(8px + var(--safe-bottom));background:var(--navy);display:flex;align-items:center;justify-content:space-around;color:#9ea0b8;z-index:20}
+.nav-item{border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;min-width:54px}
+.nav-item .ico{font-size:21px;line-height:1.1}.nav-item.active{color:#f3bd4d;font-weight:700}
+.create-fab{width:64px;height:64px;border-radius:50%;border:4px solid #f9e0a0;background:linear-gradient(145deg,#ffd76c,#ed902e);color:#432b12;font-size:29px;box-shadow:0 0 0 4px #edb84d44,0 5px 16px #0003;margin-top:-34px;display:grid;place-items:center}
+.page-title{font-size:21px;font-weight:800;margin:8px 0 14px}
+.topline{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}
+.collection-filters{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.filter{border:1px solid var(--line);border-radius:22px;padding:8px 11px;background:#fffaf0;font-size:11px}
+.filter.active{background:#ed963d;color:white;border-color:#ed963d}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:13px}
+.profile-card{border:1px solid #d8bd7c;background:linear-gradient(120deg,#fffdf5,#fff4d9);border-radius:17px;padding:17px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);margin:8px 0 24px}
+.avatar{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#f5d99b;border:3px solid #d8ae50;font-size:38px}
+.profile-name{font-size:20px;font-weight:800}.settings-label{font-size:13px;color:#9d8d6e;margin:14px 0 8px}
+.setting{width:100%;border:1px solid #e4d9c3;background:#fffaf0;border-radius:13px;padding:14px;margin:7px 0;display:flex;align-items:center;gap:12px;text-align:left}
+.setting .sico{font-size:21px;width:28px}.setting span:last-child{margin-left:auto;color:#9b8b70}
+.editor-wrap{padding-bottom:10px}
+.preview{height:300px;border-radius:17px;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;position:relative;overflow:hidden;box-shadow:var(--shadow);margin:8px 0 16px}
+.preview-text{font-size:25px;font-weight:800;line-height:1.5;white-space:pre-wrap;z-index:1;max-width:100%;overflow-wrap:anywhere}
+.field-label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px;color:#66583f}
+.field,textarea,select{width:100%;border:1px solid #ddcfb3;border-radius:11px;padding:11px;background:#fffdf7;outline:0;color:var(--ink)}
+textarea{resize:vertical;min-height:74px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:32px;height:32px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #c8b99c}
+.control-row{display:flex;gap:8px;flex-wrap:wrap}.small-btn{border:1px solid var(--line);background:#fffaf0;border-radius:9px;padding:8px 12px;font-size:12px}
+.primary-btn{border:0;background:linear-gradient(100deg,#e9b94f,#ed8735);color:#412b14;font-weight:800;border-radius:11px;padding:12px 16px}
+.secondary-btn{border:1px solid #d9c9a8;background:#fffaf0;color:#56452d;border-radius:11px;padding:11px 14px}
+.full{width:100%;margin-top:12px}
+
+.studio-panel{margin-top:20px;padding:14px;border:1px solid #e3d3b3;border-radius:17px;background:linear-gradient(180deg,#fffaf0,#f8efd9);box-shadow:0 5px 18px #55401a12}.studio-title{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin:8px 0 11px}.studio-title small{font-size:10px;color:#9b8357;font-weight:600}.studio-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}.studio-tabs button{flex:none;border:1px solid #e0d2b8;background:#fffdf7;border-radius:20px;padding:7px 10px;font-size:10px}.studio-tabs button.active{background:#e9ad40;color:#39250e;border-color:#e9ad40}.palette-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-height:170px;overflow-y:auto;padding:3px 2px 8px;scrollbar-width:thin}.palette-swatch{aspect-ratio:1;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 1px #cbbd9f;min-width:0;padding:0;position:relative}.palette-swatch.selected:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:white;font-weight:900;text-shadow:0 1px 3px #000}.studio-custom{padding:10px;background:#fffdf7;border:1px solid #e7dcc6;border-radius:12px;margin:8px 0 16px}.color-entry{display:grid;grid-template-columns:48px 1fr 1fr;gap:7px;align-items:center}.color-entry input[type=color]{width:48px;height:42px;padding:3px;border:1px solid #dfd1b5;border-radius:9px;background:white}.color-entry .field{min-width:0;padding:10px 7px;font-size:11px}.color-preview-row{display:flex;align-items:center;gap:8px;margin-top:9px}.color-preview-row span{width:28px;height:28px;border-radius:8px;border:1px solid #b8a98d}.color-preview-row small{font-size:10px;color:#8a7b61;flex:1}.color-field{height:42px;padding:4px!important}.contrast-note{font-size:11px;border-radius:9px;padding:9px 11px;margin:13px 0;background:#e8f4e5;color:#315b32}.contrast-note.warn{background:#fff0d9;color:#8b4a13}.palette-grid.compact{grid-template-columns:repeat(8,minmax(0,1fr));max-height:95px;margin:6px 0 12px}.color-library{font-size:11px;color:#65563d}.combo-item{display:flex;align-items:center;gap:8px;border:1px solid #e7dcc6;border-radius:10px;padding:8px;margin:6px 0;background:#fffdf7}.combo-dots{display:flex;gap:3px}.combo-dots i{width:18px;height:18px;border-radius:5px}.combo-item span{flex:1}.combo-item button{border:0;background:none;color:#a54c36}.preview{background-size:cover;background-position:center}.preview-text{position:relative;transform:translateY(0);padding:8px 12px;border-radius:10px;direction:auto;unicode-bidi:plaintext;word-break:normal;overflow-wrap:anywhere}.rtl .preview-text{direction:rtl}.color-library b{font-size:11px}
+@media(max-width:370px){.palette-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.color-entry{grid-template-columns:42px 1fr}.color-entry #bgRgb,.color-entry #textRgb{grid-column:2}.studio-panel{padding:10px}}
+
+.toast{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:#20233e;color:white;padding:10px 15px;border-radius:22px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;white-space:nowrap}
+.toast.show{opacity:1}
+.lang-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffaf0;margin:7px 0;cursor:pointer}.lang-row.selected{border:2px solid #e6ae3e;background:#fff1c8}.lang-native{font-size:17px;font-weight:800}.lang-meta{font-size:11px;color:var(--muted)}.lang-radio{margin-left:auto;width:20px;height:20px;border:2px solid #c5b58f;border-radius:50%;display:grid;place-items:center}.lang-row.selected .lang-radio{border-color:#d99a25}.lang-row.selected .lang-radio:after{content:'';width:10px;height:10px;border-radius:50%;background:#d99a25}.rtl{direction:rtl;text-align:right}html[lang="bn"],html[lang="as"]{font-family:"Noto Sans Bengali",sans-serif}html[lang="gu"]{font-family:"Noto Sans Gujarati",sans-serif}html[lang="pa"]{font-family:"Noto Sans Gurmukhi",sans-serif}html[lang="ta"]{font-family:"Noto Sans Tamil",sans-serif}html[lang="te"]{font-family:"Noto Sans Telugu",sans-serif}html[lang="kn"]{font-family:"Noto Sans Kannada",sans-serif}html[lang="ml"]{font-family:"Noto Sans Malayalam",sans-serif}html[lang="or"]{font-family:"Noto Sans Oriya",sans-serif}html[lang="ur"],html[lang="ks"],html[lang="sd"]{font-family:"Noto Nastaliq Urdu",serif}html[lang="sat"]{font-family:"Noto Sans Ol Chiki",sans-serif}
+.detail-back{border:0;background:none;font-size:14px;color:#8e713c;padding:6px 0}
+@media(min-width:600px){body{padding:18px 0}.app{height:min(900px,calc(100dvh - 36px));border-radius:28px;border:5px solid #25252a}.status{padding-top:10px}}
+@media(max-height:700px){.template-art{height:116px}.category{height:125px}.quote-hi{font-size:18px}}
+
+/* Advanced Color Studio */
+.studio-panel{margin-top:18px;padding:14px;border:1px solid #e4d5b8;border-radius:18px;background:linear-gradient(180deg,#fffdf7,#f8efdd);box-shadow:0 6px 18px #4a361018}
+.studio-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 10px;font-size:14px;font-weight:800;color:#41334b}
+.studio-title:first-child{margin-top:2px}.studio-title small{font-size:10px;color:#9b896a;font-weight:500}
+.studio-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+.studio-tabs button{flex:none;border:1px solid #dfd1b7;background:#fffaf0;border-radius:18px;padding:7px 10px;font-size:10px;color:#5b4c37}
+.studio-tabs button.active{background:#e9b34d;color:#392713;border-color:#dca43a;font-weight:800}
+.palette-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-height:150px;overflow:auto;padding:3px 2px 8px}
+.palette-swatch{width:100%;aspect-ratio:1;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 1px #cdbf9f;min-width:0;padding:0}
+.palette-swatch.selected{outline:2px solid #b77b1f;outline-offset:2px}
+.palette-grid.compact{grid-template-columns:repeat(8,minmax(0,1fr));max-height:100px;margin:6px 0 12px}
+.studio-custom{background:#fffaf0;border:1px solid #e9ddc6;border-radius:13px;padding:11px;margin:10px 0}
+.color-entry{display:grid;grid-template-columns:46px minmax(0,1fr);gap:7px}
+.color-entry input[type=color]{width:46px;height:42px;padding:3px;border:1px solid #dfd1b7;border-radius:9px;background:white}
+.color-entry input.field{min-width:0;padding:8px;font-size:12px}
+.color-entry input#bgRgb,.color-entry input#textRgb{grid-column:1/-1}
+.color-preview-row{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:10px;color:#81745f}
+.color-preview-row>span{width:30px;height:30px;border-radius:8px;border:1px solid #c9b997;flex:none}
+.color-preview-row small{flex:1}
+.hsv-controls{display:grid;gap:6px;margin-top:10px}
+.hsv-controls label{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px;font-size:10px;color:#71634c}
+.hsv-controls input{width:100%;accent-color:#d99d35}
+.contrast-note{margin:12px 0;padding:10px;border-radius:9px;background:#e9f4e8;color:#35653a;font-size:11px}
+.contrast-note.warn{background:#fff0dc;color:#9b4e18}
+.color-library{font-size:11px;color:#6d604b}
+.combo-item{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid #eee2ce;font-size:9px;flex-wrap:wrap}
+.combo-dots{display:flex;gap:3px}.combo-dots i{width:17px;height:17px;border-radius:50%;border:1px solid #d2c4a8}
+.combo-item span{flex:1;min-width:90px}.combo-item button{border:1px solid #e2d4bc;background:#fffaf0;border-radius:7px;padding:5px 8px;font-size:10px}
+#livePreview{background-size:cover;background-position:center}
+@media(max-width:380px){.palette-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.studio-panel{padding:10px}.studio-title{font-size:13px}}
+
+
+/* AI Photo & Quote Studio — additive styles; existing Color Studio remains unchanged */
+.ai-studio{margin:18px 0;padding:14px;border:1px solid #dfcda9;border-radius:18px;background:linear-gradient(160deg,#fffdf6,#f6ead0);box-shadow:0 5px 18px #55401a12}
+.ai-studio h3{margin:0;font-size:16px}.ai-studio .ai-sub{font-size:11px;color:#8b806d;margin:5px 0 12px}
+.ai-studio .ai-box{border:1px solid #e8dcc2;border-radius:13px;background:#fffaf0;padding:11px;margin:10px 0}
+.ai-studio .ai-preview{height:190px;border-radius:12px;background:linear-gradient(135deg,#171b3a,#8e4c54);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:white;font-weight:800;font-size:20px;line-height:1.5;text-shadow:0 2px 8px #000;overflow:hidden}
+.ai-studio .ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ai-studio .ai-status{font-size:11px;padding:9px;border-radius:9px;background:#f4ecd9;color:#6d5630;line-height:1.5}
+.ai-studio .ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-studio .ai-actions button{flex:1;min-width:120px}
+.ai-studio input[type=range]{width:100%}
+.ai-studio .ai-note{font-size:10px;color:#8b806d;line-height:1.5;margin-top:8px}
+
+
+.ai-studio details summary{cursor:pointer;padding:5px 0}.collection-sort{display:flex;align-items:center;gap:8px;margin:8px 0}.collection-sort .field{max-width:160px}
+.design-card-v2{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffaf0;min-width:0}
+.design-card-v2 .design-thumb{height:185px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background-size:cover;background-position:center;color:white;font-weight:800;text-shadow:0 2px 7px #000;overflow:hidden;white-space:pre-wrap}
+.design-card-v2 .design-meta{padding:8px;font-size:11px}.design-card-v2 .design-actions{display:flex;gap:4px;flex-wrap:wrap;padding:0 7px 8px}.design-card-v2 button{flex:1;min-width:42%;border:1px solid var(--line);border-radius:8px;background:white;padding:6px;font-size:10px}
+.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="status"><span>09:41</span><span>●●●　◉　▰</span></div>
+  <header class="topbar" id="topbar">
+    <div><div class="greeting" id="greeting">☀️ शुभ प्रभात!</div><div class="subtle" id="greetSub">आज का दिन खूबसूरत बनाइए</div></div>
+    <button class="icon-btn" onclick="go('profile')" aria-label="Profile">👤</button>
+  </header>
+
+  <main class="screen active" id="home">
+    <label class="search"><span>⌕</span><input id="homeSearch" placeholder="खोजें: सुविचार, शायरी, त्योहार..." oninput="searchHome(this.value)"></label>
+    <div class="chips" id="quickChips"></div>
+    <div class="control-row" style="align-items:center;margin:-7px 0 12px"><small id="quoteLangLabel" class="subtle">Quote language</small><select id="quoteLanguage" style="max-width:190px;padding:7px" onchange="setQuoteLanguage(this.value)"></select></div>
+    <section class="special">
+      <div class="tag">✨ आज का सुविचार (Today's Special)</div>
+      <div class="quote-hi" id="dailyHindi">संघर्ष ही जीवन की असली सुंदरता है, क्योंकि कठिनाइयों से ही निखरता है इंसान।</div>
+      <div class="quote-en" id="dailyEnglish">Struggle is the true beauty of life; challenges refine us.</div>
+      <div class="author" id="dailyAuthor">— स्वामी विवेकानंद · 26 दिसंबर</div>
+      <div class="actions">
+        <button class="action primary" onclick="editDaily()">🎨 Edit / Customize</button>
+        <button class="action" id="dailySave" onclick="toggleDailyFavorite()">♧ Save</button>
+        <button class="action" onclick="shareDaily()">🟢 WhatsApp Share</button>
+      </div>
+    </section>
+    <div class="section-head"><h2>🔥 ट्रेंडिंग टेम्पलेट्स</h2><button class="see" onclick="go('categories')">See All ›</button></div>
+    <div class="template-grid" id="homeTemplates"></div>
+  </main>
+
+  <main class="screen" id="categories">
+    <div class="topline"><div class="page-title">✨ वर्ग · Categories</div><button class="icon-btn" onclick="toast('आपकी सूचनाएँ अपडेट हैं')">♧</button></div>
+    <label class="search"><span>⌕</span><input id="categorySearch" placeholder="श्रेणी या विषय खोजें..." oninput="renderCategories(this.value)"></label>
+    <div class="section-head"><h2>🔥 सभी श्रेणियाँ</h2></div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </main>
+
+  <main class="screen" id="create">
+    <div class="topline"><div class="page-title">🎨 स्टेटस बनाएं</div><button class="small-btn" onclick="resetEditor()">Reset</button></div>
+    <div class="editor-wrap">
+      <div class="preview art-sun" id="livePreview"><div class="preview-text" id="previewText">आपकी सोच ही आपकी पहचान है।</div></div>
+      <label class="field-label" for="quoteInput">अपना टेक्स्ट लिखें</label>
+      <textarea id="quoteInput" oninput="updatePreview()" placeholder="यहाँ अपना सुविचार या शायरी लिखें...">आपकी सोच ही आपकी पहचान है।</textarea>
+      <div class="controls">
+        <div><label class="field-label">भाषा / Language</label><select id="editorLang"><option>हिंदी</option><option>English</option></select></div>
+        <div><label class="field-label">Font size</label><input class="field" type="range" id="fontSize" min="16" max="38" value="25" oninput="updatePreview()"></div>
+      </div>
+      <label class="field-label">Background templates</label>
+      <div class="chips" id="editorThemes">
+        <button class="chip active" data-theme="art-sun" onclick="setTheme(this)">🌅 Sunrise</button>
+        <button class="chip" data-theme="art-night" onclick="setTheme(this)">🌙 Midnight</button>
+        <button class="chip" data-theme="art-orange" onclick="setTheme(this)">🧡 Orange</button>
+        <button class="chip" data-theme="art-diya" onclick="setTheme(this)">🪔 Festive</button>
+        <button class="chip" data-theme="art-blue" onclick="setTheme(this)">🌌 Blue</button>
+        <button class="chip" data-theme="art-pink" onclick="setTheme(this)">🌸 Rose</button>
+      </div>
+      <div class="controls">
+        <div><label class="field-label">Text color</label><input class="field" type="color" id="textColor" value="#8f492c" oninput="updatePreview()"></div>
+        <div><label class="field-label">Alignment</label><select class="field" id="textAlign" onchange="updatePreview()"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div>
+      </div>
+      <label class="field-label">Quick background colors</label>
+      <div class="swatches">
+        <button class="swatch" style="background:linear-gradient(135deg,#fff1c5,#f7c96d)" onclick="customBg('linear-gradient(135deg,#fff1c5,#f7c96d)','#8f492c')"></button>
+        <button class="swatch" style="background:linear-gradient(135deg,#171b3a,#60314e)" onclick="customBg('linear-gradient(135deg,#171b3a,#60314e)','#fff0c5')"></button>
+        <button class="swatch" style="background:linear-gradient(135deg,#ffce55,#e95c2e)" onclick="customBg('linear-gradient(135deg,#ffce55,#e95c2e)','#ffffff')"></button>
+        <button class="swatch" style="background:linear-gradient(135deg,#244d66,#1b244b)" onclick="customBg('linear-gradient(135deg,#244d66,#1b244b)','#fff2c4')"></button>
+      </div>
+      <div class="controls">
+        <div><label class="field-label">Font style</label><select class="field" id="fontStyle" onchange="updatePreview()"><option value="800">Bold</option><option value="600">Semi Bold</option><option value="400">Regular</option></select></div>
+        <div><label class="field-label">Text shadow</label><select class="field" id="textShadow" onchange="updatePreview()"><option value="none">Off</option><option value="1px 2px 4px #0008">Soft</option><option value="2px 3px 7px #0009">Strong</option></select></div>
+      </div>
+
+<details class="ai-box" open><summary><b>🎨 Professional Editor – एडजस्टमेंट</b></summary><div class="ai-grid" style="margin-top:10px">
+<div><label class="field-label">Font family</label><select class="field" id="unifiedFont" onchange="svApplyEditor()"><option>Noto Sans Devanagari</option><option>Mukta</option><option>Hind</option><option>Poppins</option><option>Playfair Display</option></select></div>
+<div><label class="field-label">Font weight</label><select class="field" id="unifiedWeight" onchange="svApplyEditor()"><option value="400">Regular</option><option value="600">Semi Bold</option><option value="700">Bold</option><option value="800">Extra Bold</option></select></div>
+<div><label class="field-label">Letter spacing</label><input class="field" id="unifiedLetter" type="range" min="-1" max="8" step=".5" value="0" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Line spacing</label><input class="field" id="unifiedLine" type="range" min="1" max="2.5" step=".1" value="1.5" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Text opacity</label><input class="field" id="unifiedOpacity" type="range" min="10" max="100" value="100" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Text position</label><input class="field" id="unifiedPosition" type="range" min="10" max="90" value="50" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Brightness</label><input class="field" id="unifiedBrightness" type="range" min="40" max="160" value="100" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Contrast</label><input class="field" id="unifiedContrast" type="range" min="40" max="180" value="100" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Saturation</label><input class="field" id="unifiedSaturation" type="range" min="0" max="200" value="100" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Image zoom</label><input class="field" id="unifiedZoom" type="range" min="100" max="200" value="100" oninput="svApplyEditor()"></div>
+<div><label class="field-label">Rotation</label><select class="field" id="unifiedRotation" onchange="svApplyEditor()"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+<div><label class="field-label">Text outline</label><select class="field" id="unifiedOutline" onchange="svApplyEditor()"><option value="0">Off</option><option value="1">Light</option><option value="2">Strong</option></select></div></div>
+<div class="ai-actions"><button class="secondary-btn" onclick="svToggleItalic()">Italic / Normal</button><button class="secondary-btn" onclick="svCrop()">Crop / Fit</button></div></details>
+<div class="ai-actions"><button class="primary-btn" onclick="svSave(false)">💾 Save Design</button><button class="secondary-btn" onclick="svSave(false)">Update Existing</button><button class="secondary-btn" onclick="svSave(true)">Save As New</button><button class="secondary-btn" onclick="svDownload()">⬇ Download</button></div><div class="ai-status" id="svSaveStatus">सेव करने के बाद डिजाइन My Collection में दिखेगा।</div>
+      <button class="secondary-btn full" onclick="shareDesign()">↗ Share design</button>
+
+
+
+<section class="ai-studio" id="aiPhotoQuoteStudio">
+ <div class="studio-title"><h3>✨ AI Create Studio</h3><small>एक ही क्रिएशन वर्कफ़्लो</small></div>
+ <div class="ai-sub">श्रेणी, भाषा, टेक्स्ट, फोटो और स्टाइल चुनें। फिर एक बटन दबाएँ।</div>
+ <div class="ai-box"><div class="ai-grid">
+ <div><label class="field-label">Category</label><select class="field" id="aiCategory">
+ <option value="motivation">प्रेरणा</option><option value="success">सफलता</option><option value="life">जीवन</option><option value="love">प्रेम</option><option value="friendship">दोस्ती</option><option value="attitude">एटीट्यूड</option><option value="family">परिवार</option><option value="spiritual">आध्यात्मिक</option><option value="morning">सुप्रभात</option><option value="work">मेहनत</option><option value="happiness">खुशी</option><option value="time">समय</option></select></div>
+ <div><label class="field-label">Quote language</label><select class="field" id="aiQuoteLanguage">
+ <option value="hi">हिंदी</option><option value="en">English</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="ur">اردو</option><option value="or">ଓଡ଼ିଆ</option><option value="as">অসমীয়া</option><option value="ks">کٲشُر</option><option value="sd">سنڌي</option><option value="kok">कोंकणी</option><option value="mai">मैथिली</option><option value="mni">মৈতৈলোন্</option><option value="ne">नेपाली</option><option value="sa">संस्कृत</option><option value="doi">डोगरी</option><option value="brx">बर'</option><option value="sat">ᱥᱟᱱᱛᱟᱲᱤ</option></select></div></div>
+ <label class="field-label" for="aiPhotoText">Quote / Shayari text</label><textarea id="aiPhotoText">आपकी सोच ही आपकी पहचान है।</textarea>
+ <div class="ai-grid"><div><label class="field-label">Design style</label><select class="field" id="aiDesignStyle"><option value="premium">Premium elegant</option><option value="minimal">Minimal</option><option value="festive">Festive</option><option value="nature">Nature</option><option value="bold">Bold modern</option><option value="romantic">Romantic</option></select></div><div><label class="field-label">Background photo</label><input class="field" type="file" id="aiPhotoUpload" accept="image/*"></div></div>
+ <div class="ai-preview" id="aiPhotoPreview">आपका डिजाइन प्रीव्यू यहाँ दिखेगा</div>
+ <div class="ai-actions"><button class="primary-btn" id="aiCreateButton" onclick="svCreateDesign()">✨ AI से डिजाइन बनाएं</button></div>
+ <label class="field-label" for="aiBackendEndpoint">Secure AI backend URL (optional)</label><input class="field" id="aiBackendEndpoint" type="url" placeholder="https://your-server.example/generate">
+ <div class="ai-status" id="aiCreateStatus">AI image generation के लिए secure backend जरूरी है। Backend के बिना चुनी हुई फोटो/टेम्पलेट से लोकल डिजाइन बनेगा; इसे AI-generated नहीं कहा जाएगा।</div>
+ </div></section>
+      <section class="studio-panel">
+        <div class="studio-title"><span>🎨 Background Color Studio</span><small id="bgHexLabel">#FFF1C5</small></div>
+        <div class="studio-tabs" id="bgPaletteTabs"></div>
+        <div class="palette-grid" id="bgPalette" aria-label="Background color palette"></div>
+        <div class="studio-custom">
+          <label class="field-label">Custom background · HEX / RGB</label>
+          <div class="color-entry"><input type="color" id="bgColorPicker" value="#fff1c5" aria-label="Choose background color"><input id="bgHex" class="field" value="#FFF1C5" maxlength="7" aria-label="Background HEX"><input id="bgRgb" class="field" placeholder="RGB 255,241,197" aria-label="Background RGB"></div>
+          <div class="hsv-controls"><label>Hue <input id="bgHue" type="range" min="0" max="360" value="42" oninput="applyHsv('bg')"></label><label>Saturation <input id="bgSat" type="range" min="0" max="100" value="75" oninput="applyHsv('bg')"></label><label>Brightness <input id="bgVal" type="range" min="0" max="100" value="100" oninput="applyHsv('bg')"></label></div>
+          <div class="color-preview-row"><span id="bgColorPreview"></span><small>Live background preview</small><button class="small-btn" onclick="rememberCurrentColor('bg')">☆ Favorite</button></div>
+        </div>
+        <div class="studio-title"><span>🌈 Gradient Studio</span><small>2–3 colors</small></div>
+        <div class="controls"><div><label class="field-label">Gradient type</label><select id="gradientType" class="field" onchange="updateGradient()"><option value="linear">Linear</option><option value="radial">Radial</option></select></div><div><label class="field-label">Angle</label><input id="gradientAngle" class="field" type="range" min="0" max="360" value="135" oninput="updateGradient()"></div></div>
+        <div class="controls"><div><label class="field-label">Color 1</label><input type="color" id="grad1" class="field color-field" value="#fff1c5" oninput="updateGradient()"></div><div><label class="field-label">Color 2</label><input type="color" id="grad2" class="field color-field" value="#f7c96d" oninput="updateGradient()"></div></div>
+        <div class="controls"><div><label class="field-label">Color 3 (optional)</label><input type="color" id="grad3" class="field color-field" value="#ed8735" oninput="updateGradient()"></div><div><label class="field-label">Stops</label><select id="gradientStops" class="field" onchange="updateGradient()"><option value="2">2 colors</option><option value="3">3 colors</option></select></div></div>
+        <div class="control-row"><button class="small-btn" onclick="applyGradientPreset('sunset')">🌇 Sunset</button><button class="small-btn" onclick="applyGradientPreset('royal')">👑 Royal</button><button class="small-btn" onclick="applyGradientPreset('festival')">🪔 Festival</button><button class="small-btn" onclick="applyGradientPreset('ocean')">🌊 Ocean</button></div>
+        <div class="studio-title"><span>✍️ Text Color Studio</span><small id="textHexLabel">#8F492C</small></div>
+        <div class="studio-tabs" id="textPaletteTabs"></div><div class="palette-grid" id="textPalette"></div>
+        <div class="studio-custom"><label class="field-label">Custom text color · HEX / RGB</label><div class="color-entry"><input type="color" id="textColorPicker" value="#8f492c" aria-label="Choose text color"><input id="textHex" class="field" value="#8F492C" maxlength="7" aria-label="Text HEX"><input id="textRgb" class="field" placeholder="RGB 143,73,44" aria-label="Text RGB"></div><div class="hsv-controls"><label>Hue <input id="textHue" type="range" min="0" max="360" value="20" oninput="applyHsv('text')"></label><label>Saturation <input id="textSat" type="range" min="0" max="100" value="69" oninput="applyHsv('text')"></label><label>Brightness <input id="textVal" type="range" min="0" max="100" value="56" oninput="applyHsv('text')"></label></div>
+          <div class="color-preview-row"><span id="textColorPreview"></span><small>Selected text color</small><button class="small-btn" onclick="rememberCurrentColor('text')">☆ Favorite</button></div></div>
+        <div class="studio-title"><span>🧰 Advanced Typography</span><small>Live controls</small></div>
+        <div class="controls"><div><label class="field-label">Font family</label><select id="fontFamily" class="field" onchange="updatePreview()"><option value="Noto Sans Devanagari">Noto Sans Devanagari</option><option value="Noto Sans Bengali">Noto Sans Bengali</option><option value="Noto Sans Gujarati">Noto Sans Gujarati</option><option value="Noto Sans Gurmukhi">Noto Sans Gurmukhi</option><option value="Noto Sans Tamil">Noto Sans Tamil</option><option value="Noto Sans Telugu">Noto Sans Telugu</option><option value="Noto Sans Kannada">Noto Sans Kannada</option><option value="Noto Sans Malayalam">Noto Sans Malayalam</option><option value="Noto Sans Oriya">Noto Sans Oriya</option><option value="Noto Nastaliq Urdu">Noto Nastaliq Urdu</option><option value="DM Sans">DM Sans</option></select></div><div><label class="field-label">Text opacity</label><input class="field" id="textOpacity" type="range" min="20" max="100" value="100" oninput="updatePreview()"></div></div>
+        <div class="controls"><div><label class="field-label">Letter spacing</label><input class="field" id="letterSpacing" type="range" min="-2" max="8" step="0.5" value="0" oninput="updatePreview()"></div><div><label class="field-label">Line spacing</label><input class="field" id="lineSpacing" type="range" min="1" max="2.2" step="0.05" value="1.5" oninput="updatePreview()"></div></div>
+        <div class="controls"><div><label class="field-label">Text outline</label><input class="field" id="textOutline" type="color" value="#ffffff" oninput="updatePreview()"></div><div><label class="field-label">Outline width</label><input class="field" id="outlineWidth" type="range" min="0" max="5" value="0" oninput="updatePreview()"></div></div>
+        <div class="controls"><div><label class="field-label">Text background</label><input class="field" id="textBg" type="color" value="#000000" oninput="updatePreview()"></div><div><label class="field-label">Text background opacity</label><input class="field" id="textBgOpacity" type="range" min="0" max="80" value="0" oninput="updatePreview()"></div></div>
+        <div class="controls"><div><label class="field-label">Text vertical position</label><input class="field" id="textPosition" type="range" min="10" max="90" value="50" oninput="updatePreview()"></div><div><label class="field-label">Style</label><div class="control-row"><button class="small-btn" id="italicToggle" onclick="toggleTextStyle('italic')"><i>I</i></button><button class="small-btn" id="boldToggle" onclick="toggleTextStyle('bold')"><b>B</b></button></div></div></div>
+        <div class="contrast-note" id="contrastNote">✓ Text contrast looks readable.</div>
+        <div class="studio-title"><span>💾 My Color Library</span><small>Saved on this device</small></div>
+        <div class="color-library"><div><b>Recently used</b><div class="palette-grid compact" id="recentColors"></div></div><div><b>Favorite colors</b><div class="palette-grid compact" id="favoriteColors"></div></div><div class="control-row"><button class="small-btn" onclick="saveColorCombo()">＋ Save color combination</button><button class="small-btn" onclick="renderColorLibrary()">↻ Refresh</button></div><div id="savedCombos"></div></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="screen" id="collection">
+    <div class="topline"><div class="page-title">मेरा संग्रह (My Collection)</div><button class="icon-btn" onclick="toast('संग्रह फ़िल्टर')">☷</button></div>
+    <div class="collection-filters" id="collectionFilters">
+      <button class="filter active" data-filter="all" onclick="setCollectionFilter('all')">✨ सभी</button>
+      <button class="filter" data-filter="favorites" onclick="setCollectionFilter('favorites')">❤️ पसंदीदा</button>
+      <button class="filter" data-filter="edits" onclick="setCollectionFilter('edits')">🎨 मेरे बनाए</button>
+      <button class="filter" data-filter="quotes" onclick="setCollectionFilter('quotes')">🖼 सुविचार</button>
+    </div>
+    <div class="collection-sort"><label class="field-label">Sort</label><select class="field" id="collectionSort" onchange="renderCollection()"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+    <label class="search"><span>⌕</span><input id="collectionSearch" placeholder="संग्रह में खोजें..." oninput="renderCollection()"></label>
+    <div class="template-grid" id="collectionGrid"></div>
+  </main>
+
+  <main class="screen" id="profile">
+    <div class="topline"><div class="page-title">प्रोफाइल (Profile)</div><button class="icon-btn" onclick="toast('सेटिंग्स खुल गईं')">⚙</button></div>
+    <div class="profile-card"><div class="avatar">🧑🏻</div><div><div class="profile-name" id="profileName">आपका नाम</div><div class="subtle">अपना क्रिएटिव प्रोफाइल</div><strong style="font-size:13px">@my_status</strong></div><button class="small-btn" onclick="editProfile()">✎</button></div>
+    <div class="settings-label">सेटिंग्स · Settings</div>
+    <button class="setting" onclick="openLanguagePicker()"><span class="sico">🌐</span><span><b>भाषा / Language</b><br><small class="subtle">हिंदी · English</small></span><span id="langValue">हिंदी / English　›</span></button>
+    <button class="setting" onclick="shareApp()"><span class="sico">♧</span><span><b>ऐप शेयर करें (Share App)</b><br><small class="subtle">दोस्तों के साथ शेयर करें</small></span><span>›</span></button>
+    <button class="setting" onclick="toast('रेटिंग के लिए धन्यवाद!')"><span class="sico">☆</span><span><b>रेटिंग और प्राइवेसी</b><br><small class="subtle">Rate us & Privacy Policy</small></span><span>›</span></button>
+    <button class="setting" onclick="toast('आपका डेटा इसी डिवाइस पर सेव रहता है')"><span class="sico">🔒</span><span><b>Privacy & Data</b><br><small class="subtle">Local device storage</small></span><span>›</span></button>
+  </main>
+
+  <main class="screen" id="languageScreen">
+    <div class="topline"><div class="page-title" id="langScreenTitle">🌐 Choose Your Language / अपनी भाषा चुनें</div><button class="icon-btn" onclick="go('profile')">×</button></div>
+    <p class="subtle" id="langScreenHint">अपनी पसंद की ऐप भाषा चुनें। आप इसे कभी भी बदल सकते हैं।</p>
+    <label class="search"><span>⌕</span><input id="languageSearch" placeholder="Search language / भाषा खोजें..." oninput="renderLanguageList(this.value)"></label>
+    <div id="languageList"></div>
+    <button class="primary-btn full" id="saveLanguageBtn" onclick="saveSelectedLanguage()">Save Language · भाषा सेव करें</button>
+    <button class="secondary-btn full" id="continueLanguageBtn" onclick="saveSelectedLanguage()">Continue →</button>
+    <div style="height:16px"></div>
+  </main>
+
+  <main class="screen" id="categoryDetail">
+    <button class="detail-back" onclick="go('categories')">‹ सभी श्रेणियाँ</button>
+    <div class="page-title" id="detailTitle">श्रेणी</div>
+    <div class="template-grid" id="detailGrid"></div>
+  </main>
+
+  <nav class="bottom" aria-label="Main navigation">
+    <button class="nav-item active" data-screen="home" onclick="go('home')"><span class="ico">⌂</span><span>Home</span></button>
+    <button class="nav-item" data-screen="categories" onclick="go('categories')"><span class="ico">▦</span><span>वर्ग</span></button>
+    <button class="create-fab" aria-label="Create" onclick="go('create')">✎</button>
+    <button class="nav-item" data-screen="collection" onclick="go('collection')"><span class="ico">♧</span><span>संग्रह</span></button>
+    <button class="nav-item" data-screen="profile" onclick="go('profile')"><span class="ico">♙</span><span>प्रोफाइल</span></button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const categories=[
+ {id:'morning',hi:'सुप्रभात',en:'Good Morning',emoji:'🌅',count:'2,450+',theme:'art-sun'},
+ {id:'motivation',hi:'प्रेरणा',en:'Motivation',emoji:'🔥',count:'1,820+',theme:'art-orange'},
+ {id:'shayari',hi:'हिंदी शायरी',en:'Hindi Shayari',emoji:'💞',count:'3,200+',theme:'art-pink'},
+ {id:'festival',hi:'त्योहार',en:'Festivals',emoji:'🪔',count:'1,540+',theme:'art-diya'},
+ {id:'night',hi:'शुभ रात्रि',en:'Good Night',emoji:'🌙',count:'1,100+',theme:'art-night'},
+ {id:'birthday',hi:'जन्मदिन',en:'Birthday',emoji:'🎂',count:'980+',theme:'art-sun'},
+ {id:'devotional',hi:'भक्ति',en:'Devotional',emoji:'🙏',count:'2,150+',theme:'art-diya'},
+ {id:'friendship',hi:'दोस्ती',en:'Friendship',emoji:'🤝',count:'1,340+',theme:'art-orange'},
+ {id:'love',hi:'प्यार',en:'Love',emoji:'❤️',count:'1,760+',theme:'art-pink'},
+ {id:'attitude',hi:'एटीट्यूड',en:'Attitude',emoji:'😎',count:'890+',theme:'art-night'},
+ {id:'success',hi:'सफलता',en:'Success',emoji:'🏆',count:'1,250+',theme:'art-blue'},
+ {id:'life',hi:'ज़िंदगी',en:'Life Quotes',emoji:'🌿',count:'2,020+',theme:'art-blue'}
+];
+const quotes=[
+ {id:1,cat:'morning',hi:'शुभ प्रभात! आपका दिन मंगलमय हो।',en:'Good morning! May your day be wonderful.',author:'SuVichar',theme:'art-sun'},
+ {id:2,cat:'motivation',hi:'कोशिश करने वालों की कभी हार नहीं होती।',en:'Those who keep trying never truly lose.',author:'प्रेरणा',theme:'art-night'},
+ {id:3,cat:'devotional',hi:'कर्म ही पूजा है, और सच्चाई ही भक्ति।',en:'Work is worship, truth is devotion.',author:'सुविचार',theme:'art-diya'},
+ {id:4,cat:'motivation',hi:'सकारात्मक सोच ही सफलता की कुंजी है।',en:'Positive thinking is the key to success.',author:'Life',theme:'art-orange'},
+ {id:5,cat:'success',hi:'मंज़िल उन्हीं को मिलती है, जिनके सपनों में जान होती है।',en:'Those with living dreams find their destination.',author:'प्रेरणा',theme:'art-blue'},
+ {id:6,cat:'shayari',hi:'कुछ रिश्ते लफ़्ज़ों से नहीं, एहसासों से निभते हैं।',en:'Some bonds are held by feelings, not words.',author:'दिल से',theme:'art-pink'},
+ {id:7,cat:'night',hi:'चाँद की चाँदनी आपके सपनों को रोशन करे। शुभ रात्रि।',en:'May moonlight brighten your dreams. Good night.',author:'शुभ रात्रि',theme:'art-night'},
+ {id:8,cat:'friendship',hi:'दोस्ती वो नहीं जो जान देती है, दोस्ती वो है जो मुस्कान देती है।',en:'Friendship brings a smile when life gets hard.',author:'दोस्ती',theme:'art-orange'},
+ {id:9,cat:'festival',hi:'रोशनी, खुशियाँ और प्रेम आपके घर आएँ।',en:'May light, joy and love fill your home.',author:'शुभकामनाएँ',theme:'art-diya'},
+ {id:10,cat:'birthday',hi:'आपका हर सपना सच हो, जन्मदिन की ढेरों शुभकामनाएँ!',en:'May every dream come true. Happy birthday!',author:'शुभकामनाएँ',theme:'art-sun'},
+ {id:11,cat:'love',hi:'तुम्हारी मुस्कान में ही मेरी दुनिया बसती है।',en:'My world lives in your smile.',author:'मोहब्बत',theme:'art-pink'},
+ {id:12,cat:'life',hi:'ज़िंदगी हर दिन एक नया मौका देती है।',en:'Life gives you a new chance every day.',author:'जीवन',theme:'art-blue'},
+ {id:13,cat:'attitude',hi:'पहचान छोटी हो या बड़ी, खुद की होनी चाहिए।',en:'Your identity should be your own.',author:'Attitude',theme:'art-night'}
+];
+const $=id=>document.getElementById(id);
+let activeTheme='art-sun',collectionFilter='all',currentCategory=null,language='hi';
+let favorites=JSON.parse(localStorage.getItem('sv_favorites')||'[]');
+let designs=JSON.parse(localStorage.getItem('sv_designs')||'[]');
+let deleted=JSON.parse(localStorage.getItem('sv_deleted')||'[]');
+function persist(){localStorage.setItem('sv_favorites',JSON.stringify(favorites));localStorage.setItem('sv_designs',JSON.stringify(designs));localStorage.setItem('sv_deleted',JSON.stringify(deleted))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
+function go(screen){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(screen).classList.add('active');document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));$('topbar').style.display=['home'].includes(screen)?'flex':'none';if(screen==='collection')renderCollection();if(screen==='categories')renderCategories();if(screen==='home')renderHome()}
+function quoteCard(q,mode='home'){const saved=favorites.includes(q.id);return `<article class="template"><div class="template-art ${q.theme||'art-sun'}"><div class="art-text">${escapeHtml(getQuoteText(q))}</div></div><div class="template-tools"><button onclick="shareQuote(${q.id})">↗ Share</button><button onclick="editQuote(${q.id})">✎ Edit</button><button onclick="${mode==='collection'?`deleteItem('${q.type||'quote'}',${q.id})`:`toggleFavorite(${q.id})`}">${mode==='collection'?'⌫ Delete':(saved?'♥ Saved':'♡ Save')}</button></div></article>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHome(){ $('homeTemplates').innerHTML=quotes.filter(q=>!deleted.includes(q.id)).slice(0,4).map(q=>quoteCard(q)).join('');$('dailySave').textContent=favorites.includes(2)?'♥ Saved':'♧ Save';}
+function renderQuick(){const ids=['morning','motivation','shayari','festival','devotional','birthday'];$('quickChips').innerHTML=ids.map((id,i)=>{let c=categories.find(x=>x.id===id);return `<button class="chip ${i===0?'active':''}" onclick="openCategory('${id}')">${c.emoji} ${appLocale==='en'?c.en:c.hi}</button>`}).join('')}
+function renderCategories(search=''){const list=categories.filter(c=>(c.hi+c.en).toLowerCase().includes(search.toLowerCase()));$('categoryGrid').innerHTML=list.map(c=>`<button class="category ${c.theme}" data-emoji="${c.emoji}" style="background:linear-gradient(135deg,${categoryColors(c.id)})" onclick="openCategory('${c.id}')"><strong>${c.emoji} ${c.hi}</strong><small>${c.en}</small><span class="count">${c.count} Quotes　›</span></button>`).join('')}
+function categoryColors(id){return ({morning:'#fff0b9,#f3c86d',motivation:'#f6a54c,#a94c29',shayari:'#a84e80,#48264f',festival:'#ffd45a,#e9772c',night:'#172047,#59406c',birthday:'#fff0bb,#f3c46e',devotional:'#f7bd42,#d56d27',friendship:'#f6bd67,#df8042',love:'#ef9bba,#93416d',attitude:'#222449,#67446b',success:'#39718a,#1d2a52',life:'#77a58d,#285c62'})[id]||'#f4d28c,#e9a14b'}
+function openCategory(id){currentCategory=categories.find(c=>c.id===id);$('detailTitle').textContent=currentCategory.emoji+' '+currentCategory.hi+' · '+currentCategory.en;$('detailGrid').innerHTML=quotes.filter(q=>q.cat===id).map(q=>quoteCard(q)).join('')||'<div class="empty">इस श्रेणी के लिए और कोट्स जल्द आएँगे।</div>';go('categoryDetail')}
+function setCollectionFilter(f){collectionFilter=f;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));renderCollection()}
+function renderCollection(){const term=($('collectionSearch').value||'').toLowerCase();let items=[];if(collectionFilter==='favorites')items=quotes.filter(q=>favorites.includes(q.id)).map(q=>({...q,type:'quote'}));else if(collectionFilter==='edits')items=designs.map(d=>({...d,type:'design',id:d.id}));else if(collectionFilter==='quotes')items=quotes.filter(q=>favorites.includes(q.id)).map(q=>({...q,type:'quote'}));else items=[...designs.map(d=>({...d,type:'design'})),...quotes.filter(q=>favorites.includes(q.id)).map(q=>({...q,type:'quote'}))];items=items.filter(x=>!deleted.includes(x.id)&&((x.hi||x.text||'').toLowerCase().includes(term)||(x.en||'').toLowerCase().includes(term)));$('collectionGrid').innerHTML=items.length?items.map(x=>x.type==='design'?designCard(x):quoteCard(x,'collection')).join(''):'<div class="empty" style="grid-column:1/-1">अभी यहाँ कुछ नहीं है।<br>कोट्स सेव करें या अपना डिज़ाइन बनाएँ।</div>'}
+function designCard(d){return `<article class="template"><div class="template-art ${d.theme||'art-sun'}"><div class="art-text">${escapeHtml(d.text)}</div></div><div class="template-tools"><button onclick="shareText('${encodeURIComponent(d.text)}')">↗ Share</button><button onclick="loadDesign('${d.id}')">✎ Edit</button><button onclick="deleteItem('design','${d.id}')">⌫ Delete</button></div></article>`}
+function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];persist();renderHome();renderCollection();toast(favorites.includes(id)?'पसंदीदा में सेव हो गया':'पसंदीदा से हटाया गया')}
+function toggleDailyFavorite(){toggleFavorite(2)}
+function deleteItem(type,id){if(type==='design')designs=designs.filter(d=>String(d.id)!==String(id));else favorites=favorites.filter(x=>x!==Number(id));persist();renderCollection();toast('संग्रह से हटा दिया गया')}
+function searchHome(v){let found=quotes.filter(q=>(q.hi+q.en).toLowerCase().includes(v.toLowerCase()));$('homeTemplates').innerHTML=(v?found:quotes.slice(0,4)).map(q=>quoteCard(q)).join('')||'<div class="empty">कोई परिणाम नहीं मिला।</div>'}
+function editDaily(){editQuote(2)}
+function editQuote(id){const q=quotes.find(x=>x.id===id);if(!q)return;$('quoteInput').value=q.hi;activeTheme=q.theme;applyTheme();updatePreview();go('create')}
+function setTheme(btn){activeTheme=btn.dataset.theme;document.querySelectorAll('#editorThemes .chip').forEach(x=>x.classList.toggle('active',x===btn));applyTheme();updatePreview()}
+function applyTheme(){const p=$('livePreview');p.className='preview '+activeTheme;p.style.background='';}
+function customBg(bg,color){$('livePreview').style.background=bg;$('textColor').value=color;updatePreview()}
+function updatePreview(){const p=$('livePreview'),t=$('previewText');t.textContent=$('quoteInput').value||'आपका टेक्स्ट यहाँ दिखेगा';t.style.fontSize=$('fontSize').value+'px';t.style.color=$('textColor').value;t.style.textAlign=$('textAlign').value;t.style.fontWeight=$('fontStyle').value;t.style.textShadow=$('textShadow').value;if($('unifiedFont')){t.style.fontFamily=$('unifiedFont').value+', Noto Sans Devanagari, sans-serif';t.style.fontStyle=svItalicState?'italic':'normal';}}
+function resetEditor(){$('quoteInput').value='आपकी सोच ही आपकी पहचान है।';activeTheme='art-sun';$('fontSize').value=25;$('textColor').value='#8f492c';$('textAlign').value='center';$('fontStyle').value='800';$('textShadow').value='none';applyTheme();updatePreview();toast('Editor reset हो गया')}
+function saveDesign(){const text=$('quoteInput').value.trim();if(!text){toast('पहले टेक्स्ट लिखें');return}const d={id:'d'+Date.now(),text,hi:text,theme:activeTheme,color:paletteState.text||$('textColor').value,bg:paletteState.bg,gradient:paletteState.gradient,grad1:$('grad1').value,grad2:$('grad2').value,grad3:$('grad3').value,gradientType:$('gradientType').value,gradientAngle:$('gradientAngle').value,gradientStops:$('gradientStops').value,size:$('fontSize').value,align:$('textAlign').value,weight:$('fontStyle').value,italic:paletteState.italic,fontFamily:$('fontFamily').value,letterSpacing:$('letterSpacing').value,lineSpacing:$('lineSpacing').value,opacity:$('textOpacity').value,position:$('textPosition').value};designs.unshift(d);persist();toast('डिज़ाइन आपके संग्रह में सेव हो गया');}
+function loadDesign(id){const d=designs.find(x=>x.id===id);if(!d)return;$('quoteInput').value=d.text;activeTheme=d.theme||'art-sun';$('textColor').value=d.color||'#8f492c';if(d.bg)setBgColor(d.bg,false);if(d.gradient){$('grad1').value=d.grad1||'#fff1c5';$('grad2').value=d.grad2||'#f7c96d';$('grad3').value=d.grad3||'#ed8735';$('gradientType').value=d.gradientType||'linear';$('gradientAngle').value=d.gradientAngle||135;$('gradientStops').value=d.gradientStops||'2';updateGradient()}$('fontSize').value=d.size||25;$('textAlign').value=d.align||'center';$('fontStyle').value=d.weight||800;$('fontFamily').value=d.fontFamily||'Noto Sans Devanagari';$('letterSpacing').value=d.letterSpacing||0;$('lineSpacing').value=d.lineSpacing||1.5;$('textOpacity').value=d.opacity||100;$('textPosition').value=d.position||50;paletteState.italic=!!d.italic;applyTheme();updatePreview();go('create')}
+function downloadDesign(){const text=$('quoteInput').value.trim();if(!text){toast('पहले टेक्स्ट लिखें');return}const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');const themes={ 'art-sun':['#fff1c5','#f7c96d'],'art-night':['#171b3a','#60314e'],'art-orange':['#ffce55','#e95c2e'],'art-diya':['#fff1b8','#ed9b37'],'art-blue':['#244d66','#1b244b'],'art-pink':['#a43e70','#42264e']};let colors=themes[activeTheme]||themes['art-sun'];let grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);ctx.strokeStyle='#ffffff88';ctx.lineWidth=4;ctx.strokeRect(38,38,1004,1274);ctx.strokeStyle='#d6a64f';ctx.lineWidth=8;ctx.strokeRect(58,58,964,1234);ctx.fillStyle=$('textColor').value;ctx.textAlign=$('textAlign').value;ctx.textBaseline='middle';ctx.font=`${$('fontStyle').value} ${Number($('fontSize').value)*2.1}px "Noto Sans Devanagari", sans-serif`;ctx.shadowColor=$('textShadow').value==='none'?'transparent':'#0008';ctx.shadowBlur=$('textShadow').value==='none'?0:12;ctx.shadowOffsetY=5;const max=850,words=text.split(' '),lines=[];let line='';for(const w of words){let test=line?line+' '+w:w;if(ctx.measureText(test).width>max&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);let y=675-(lines.length*75)/2;const x=$('textAlign').value==='left'?125:$('textAlign').value==='right'?955:540;lines.forEach(l=>{ctx.fillText(l,x,y);y+=85});ctx.shadowColor='transparent';ctx.fillStyle=$('textColor').value;ctx.font='34px sans-serif';ctx.textAlign='center';ctx.fillText('✦  SUVICHAR  ✦',540,1190);canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='suvichar-status.png';a.click();URL.revokeObjectURL(a.href);toast('PNG डाउनलोड शुरू हो गया')})}
+function shareText(encoded){const t=decodeURIComponent(encoded);if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard?.writeText(t);toast('टेक्स्ट कॉपी हो गया')}}
+function shareQuote(id){const q=quotes.find(x=>x.id===id);shareText(encodeURIComponent(q.hi+'\\n'+q.en))}
+function shareDaily(){shareQuote(2)}
+function shareDesign(){shareText(encodeURIComponent($('quoteInput').value))}
+function shareApp(){shareText(encodeURIComponent('SuVichar – Daily Quotes, Hindi Shayari & Status Maker'))}
+function editProfile(){const n=prompt('अपना नाम लिखें',localStorage.getItem('sv_name')||'आपका नाम');if(n){localStorage.setItem('sv_name',n);$('profileName').textContent=n;toast('प्रोफाइल अपडेट हो गई')}}
+function toggleLanguage(){openLanguagePicker()}
+function shareDesign(){shareText(encodeURIComponent($('quoteInput').value))}
+
+// Multilingual i18n: app UI locale and quote-content locale are intentionally independent.
+const LANGS=[
+['hi','हिंदी','Hindi','देवनागरी'],['en','English','English','Latin'],['bn','বাংলা','Bengali','বাংলা'],['mr','मराठी','Marathi','देवनागरी'],['gu','ગુજરાતી','Gujarati','ગુજરાતી'],['pa','ਪੰਜਾਬੀ','Punjabi','Gurmukhi'],['ta','தமிழ்','Tamil','தமிழ்'],['te','తెలుగు','Telugu','తెలుగు'],['kn','ಕನ್ನಡ','Kannada','ಕನ್ನಡ'],['ml','മലയാളം','Malayalam','മലയാളം'],['or','ଓଡ଼ିଆ','Odia','ଓଡ଼ିଆ'],['as','অসমীয়া','Assamese','অসমীয়া'],['ur','اردو','Urdu','Arabic'],['sa','संस्कृतम्','Sanskrit','देवनागरी'],['ne','नेपाली','Nepali','देवनागरी'],['kok','कोंकणी','Konkani','देवनागरी'],['mai','मैथिली','Maithili','देवनागरी'],['doi','डोगरी','Dogri','देवनागरी'],['ks','کٲشُر','Kashmiri','Arabic'],['mni','মণিপুরী','Manipuri (Meitei)','Meitei/Bengali'],['sat','ᱥᱟᱱᱛᱟᱲᱤ','Santali','Ol Chiki'],['brx','बड़ो','Bodo','देवनागरी'],['sd','سنڌي','Sindhi','Arabic']
+];
+const TKEYS=['home','categories','create','collection','profile','search','trending','allCategories','choose','saveLanguage','continue','settings','language','favorites','myEdits','myQuotes','share','edit','delete','empty','quoteLanguage','fallback','greeting','greetSub','special','customize','whatsapp','profileDesc','shareApp','privacy','privacyData'];
+// Translations are kept in locale dictionaries. Missing keys fall back to English.
+const TR={
+hi:['होम','श्रेणियाँ','बनाएँ','संग्रह','प्रोफ़ाइल','खोजें...','ट्रेंडिंग टेम्पलेट्स','सभी श्रेणियाँ','अपनी भाषा चुनें','भाषा सेव करें','जारी रखें','सेटिंग्स','भाषा','पसंदीदा','मेरे बनाए','मेरे सुविचार','शेयर','एडिट','डिलीट','अभी यहाँ कुछ नहीं है।','कोट्स की भाषा','इस भाषा में सामग्री उपलब्ध नहीं; मूल भाषा दिखाई जा रही है।','☀️ शुभ प्रभात!','आज का दिन खूबसूरत बनाइए','✨ आज का सुविचार','🎨 एडिट / कस्टमाइज़','WhatsApp पर शेयर','अपना क्रिएटिव प्रोफाइल','ऐप शेयर करें','रेटिंग और प्राइवेसी','गोपनीयता और डेटा'],
+en:['Home','Categories','Create','Collection','Profile','Search...','Trending Templates','All Categories','Choose Your Language','Save Language','Continue','Settings','Language','Favorites','My Edits','My Quotes','Share','Edit','Delete','Nothing here yet.','Quote language','Content is not available in this language yet; showing the original language.','☀️ Good Morning!','Make today beautiful','✨ Today’s Special Quote','🎨 Edit / Customize','WhatsApp Share','Your creative profile','Share App','Rate us & Privacy','Privacy & Data'],
+bn:['হোম','বিভাগ','তৈরি করুন','সংগ্রহ','প্রোফাইল','খুঁজুন...','জনপ্রিয় টেমপ্লেট','সব বিভাগ','আপনার ভাষা বেছে নিন','ভাষা সংরক্ষণ করুন','চালিয়ে যান','সেটিংস','ভাষা','পছন্দের','আমার তৈরি','আমার উক্তি','শেয়ার','সম্পাদনা','মুছুন','এখানে কিছু নেই।','উক্তির ভাষা','এই ভাষায় লেখা নেই; মূল ভাষা দেখানো হচ্ছে।','☀️ সুপ্রভাত!','আজকের দিনটি সুন্দর করুন','✨ আজকের বিশেষ উক্তি','🎨 সম্পাদনা / সাজান','WhatsApp শেয়ার','আপনার সৃজনশীল প্রোফাইল','অ্যাপ শেয়ার','রেটিং ও গোপনীয়তা','গোপনীয়তা ও তথ্য'],
+mr:['मुख्यपृष्ठ','श्रेणी','तयार करा','संग्रह','प्रोफाइल','शोधा...','ट्रेंडिंग टेम्पलेट्स','सर्व श्रेणी','आपली भाषा निवडा','भाषा जतन करा','पुढे चला','सेटिंग्ज','भाषा','आवडते','माझी निर्मिती','माझे सुविचार','शेअर','संपादित करा','हटवा','येथे काहीही नाही.','कोट्सची भाषा','या भाषेत मजकूर नाही; मूळ भाषा दाखवली आहे.','☀️ शुभ प्रभात!','आजचा दिवस सुंदर करा','✨ आजचा विशेष सुविचार','🎨 संपादित / सानुकूलित','WhatsApp शेअर','तुमचे क्रिएटिव्ह प्रोफाइल','अॅप शेअर करा','रेटिंग आणि गोपनीयता','गोपनीयता आणि डेटा'],
+gu:['હોમ','શ્રેણીઓ','બનાવો','સંગ્રહ','પ્રોફાઇલ','શોધો...','ટ્રેન્ડિંગ ટેમ્પ્લેટ્સ','બધી શ્રેણીઓ','તમારી ભાષા પસંદ કરો','ભાષા સાચવો','ચાલુ રાખો','સેટિંગ્સ','ભાષા','મનપસંદ','મારી રચનાઓ','મારા સુવિચાર','શેર','ફેરફાર કરો','કાઢી નાખો','અહીં કંઈ નથી.','ક્વોટની ભાષા','આ ભાષામાં સામગ્રી નથી; મૂળ ભાષા બતાવાય છે.','☀️ સુપ્રભાત!','આજનો દિવસ સુંદર બનાવો','✨ આજનો ખાસ સુવિચાર','🎨 ફેરફાર / કસ્ટમાઇઝ','WhatsApp શેર','તમારી રચનાત્મક પ્રોફાઇલ','એપ શેર કરો','રેટિંગ અને ગોપનીયતા','ગોપનીયતા અને ડેટા'],
+pa:['ਮੁੱਖ','ਸ਼੍ਰੇਣੀਆਂ','ਬਣਾਓ','ਸੰਗ੍ਰਹਿ','ਪ੍ਰੋਫ਼ਾਈਲ','ਖੋਜੋ...','ਪ੍ਰਸਿੱਧ ਟੈਂਪਲੇਟ','ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ','ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ','ਭਾਸ਼ਾ ਸੰਭਾਲੋ','ਜਾਰੀ ਰੱਖੋ','ਸੈਟਿੰਗਾਂ','ਭਾਸ਼ਾ','ਮਨਪਸੰਦ','ਮੇਰੀਆਂ ਰਚਨਾਵਾਂ','ਮੇਰੇ ਵਿਚਾਰ','ਸਾਂਝਾ ਕਰੋ','ਸੋਧੋ','ਮਿਟਾਓ','ਇੱਥੇ ਕੁਝ ਨਹੀਂ।','ਕੋਟ ਦੀ ਭਾਸ਼ਾ','ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਸਮੱਗਰੀ ਨਹੀਂ; ਮੂਲ ਭਾਸ਼ਾ ਦਿਖਾਈ ਗਈ ਹੈ।','☀️ ਸ਼ੁਭ ਸਵੇਰ!','ਅੱਜ ਦਾ ਦਿਨ ਸੋਹਣਾ ਬਣਾਓ','✨ ਅੱਜ ਦਾ ਖ਼ਾਸ ਵਿਚਾਰ','🎨 ਸੋਧੋ / ਬਣਾਓ','WhatsApp ਸਾਂਝਾ','ਤੁਹਾਡੀ ਰਚਨਾਤਮਕ ਪ੍ਰੋਫ਼ਾਈਲ','ਐਪ ਸਾਂਝੀ ਕਰੋ','ਰੇਟਿੰਗ ਅਤੇ ਪਰਦੇਦਾਰੀ','ਪਰਦੇਦਾਰੀ ਅਤੇ ਡਾਟਾ'],
+ta:['முகப்பு','வகைகள்','உருவாக்கு','சேமிப்பு','சுயவிவரம்','தேடுக...','பிரபல வார்ப்புருக்கள்','அனைத்து வகைகள்','உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்','மொழியைச் சேமிக்கவும்','தொடரவும்','அமைப்புகள்','மொழி','விருப்பங்கள்','என் படைப்புகள்','என் மேற்கோள்கள்','பகிர்','திருத்து','நீக்கு','இங்கே எதுவும் இல்லை.','மேற்கோள் மொழி','இந்த மொழியில் உள்ளடக்கம் இல்லை; அசல் மொழி காட்டப்படுகிறது.','☀️ காலை வணக்கம்!','இன்றைய நாளை அழகாக்குங்கள்','✨ இன்றைய சிறப்பு','🎨 திருத்து / தனிப்பயன்','WhatsApp பகிர்வு','உங்கள் படைப்புச் சுயவிவரம்','செயலியைப் பகிர்','மதிப்பீடு மற்றும் தனியுரிமை','தனியுரிமை மற்றும் தரவு'],
+te:['హోమ్','వర్గాలు','సృష్టించు','సేకరణ','ప్రొఫైల్','వెతకండి...','ట్రెండింగ్ టెంప్లేట్లు','అన్ని వర్గాలు','మీ భాషను ఎంచుకోండి','భాషను సేవ్ చేయండి','కొనసాగించండి','సెట్టింగ్స్','భాష','ఇష్టమైనవి','నా సృష్టులు','నా సూక్తులు','షేర్','సవరించు','తొలగించు','ఇక్కడ ఏమీ లేదు.','కోట్ భాష','ఈ భాషలో కంటెంట్ లేదు; అసలు భాష చూపబడుతోంది.','☀️ శుభోదయం!','ఈ రోజును అందంగా మార్చండి','✨ నేటి ప్రత్యేక సూక్తి','🎨 సవరించు / అనుకూలీకరించు','WhatsApp షేర్','మీ సృజనాత్మక ప్రొఫైల్','యాప్‌ను షేర్ చేయండి','రేటింగ్ మరియు గోప్యత','గోప్యత మరియు డేటా'],
+kn:['ಮುಖಪುಟ','ವರ್ಗಗಳು','ರಚಿಸಿ','ಸಂಗ್ರಹ','ಪ್ರೊಫೈಲ್','ಹುಡುಕಿ...','ಜನಪ್ರಿಯ ಟೆಂಪ್ಲೇಟ್‌ಗಳು','ಎಲ್ಲಾ ವರ್ಗಗಳು','ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ','ಭಾಷೆಯನ್ನು ಉಳಿಸಿ','ಮುಂದುವರಿಸಿ','ಸೆಟ್ಟಿಂಗ್‌ಗಳು','ಭಾಷೆ','ಮೆಚ್ಚಿನವುಗಳು','ನನ್ನ ರಚನೆಗಳು','ನನ್ನ ಉಕ್ತಿಗಳು','ಹಂಚಿಕೊಳ್ಳಿ','ತಿದ್ದು','ಅಳಿಸಿ','ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ.','ಉಕ್ತಿ ಭಾಷೆ','ಈ ಭಾಷೆಯಲ್ಲಿ ವಿಷಯವಿಲ್ಲ; ಮೂಲ ಭಾಷೆ ತೋರಿಸಲಾಗುತ್ತಿದೆ.','☀️ ಶುಭೋದಯ!','ಇಂದಿನ ದಿನವನ್ನು ಸುಂದರಗೊಳಿಸಿ','✨ ಇಂದಿನ ವಿಶೇಷ ಉಕ್ತಿ','🎨 ತಿದ್ದು / ಕಸ್ಟಮೈಸ್','WhatsApp ಹಂಚಿಕೆ','ನಿಮ್ಮ ಸೃಜನಾತ್ಮಕ ಪ್ರೊಫೈಲ್','ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಿ','ರೇಟಿಂಗ್ ಮತ್ತು ಗೌಪ್ಯತೆ','ಗೌಪ್ಯತೆ ಮತ್ತು ಡೇಟಾ'],
+ml:['ഹോം','വിഭാഗങ്ങൾ','സൃഷ്ടിക്കുക','ശേഖരം','പ്രൊഫൈൽ','തിരയുക...','ട്രെൻഡിംഗ് ടെംപ്ലേറ്റുകൾ','എല്ലാ വിഭാഗങ്ങളും','നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക','ഭാഷ സംരക്ഷിക്കുക','തുടരുക','ക്രമീകരണങ്ങൾ','ഭാഷ','പ്രിയപ്പെട്ടവ','എന്റെ സൃഷ്ടികൾ','എന്റെ ഉദ്ധരണികൾ','പങ്കിടുക','തിരുത്തുക','ഇല്ലാതാക്കുക','ഇവിടെ ഒന്നുമില്ല.','ഉദ്ധരണിയുടെ ഭാഷ','ഈ ഭാഷയിൽ ഉള്ളടക്കമില്ല; യഥാർത്ഥ ഭാഷ കാണിക്കുന്നു.','☀️ സുപ്രഭാതം!','ഇന്നത്തെ ദിവസം മനോഹരമാക്കൂ','✨ ഇന്നത്തെ പ്രത്യേക ഉദ്ധരണി','🎨 തിരുത്തുക / ഇഷ്ടാനുസൃതമാക്കുക','WhatsApp പങ്കിടുക','നിങ്ങളുടെ ക്രിയേറ്റീവ് പ്രൊഫൈൽ','ആപ്പ് പങ്കിടുക','റേറ്റിംഗും സ്വകാര്യതയും','സ്വകാര്യതയും ഡാറ്റയും'],
+or:['ମୂଳପୃଷ୍ଠା','ବର୍ଗ','ତିଆରି କରନ୍ତୁ','ସଂଗ୍ରହ','ପ୍ରୋଫାଇଲ୍','ଖୋଜନ୍ତୁ...','ଲୋକପ୍ରିୟ ଟେମ୍ପଲେଟ୍','ସମସ୍ତ ବର୍ଗ','ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ','ଭାଷା ସଂରକ୍ଷଣ କରନ୍ତୁ','ଆଗକୁ ବଢ଼ନ୍ତୁ','ସେଟିଂସ୍','ଭାଷା','ପସନ୍ଦ','ମୋ ସୃଷ୍ଟି','ମୋ ଉକ୍ତି','ସେୟାର୍','ସମ୍ପାଦନା','ବିଲୋପ','ଏଠାରେ କିଛି ନାହିଁ।','ଉକ୍ତିର ଭାଷା','ଏହି ଭାଷାରେ ବିଷୟ ନାହିଁ; ମୂଳ ଭାଷା ଦେଖାଯାଉଛି।','☀️ ଶୁଭ ସକାଳ!','ଆଜିର ଦିନକୁ ସୁନ୍ଦର କରନ୍ତୁ','✨ ଆଜିର ବିଶେଷ ଉକ୍ତି','🎨 ସମ୍ପାଦନା / କଷ୍ଟମାଇଜ୍','WhatsApp ସେୟାର୍','ଆପଣଙ୍କ ସୃଜନଶୀଳ ପ୍ରୋଫାଇଲ୍','ଆପ୍ ସେୟାର୍ କରନ୍ତୁ','ମୂଲ୍ୟାୟନ ଓ ଗୋପନୀୟତା','ଗୋପନୀୟତା ଓ ତଥ୍ୟ'],
+as:['মূলপৃষ্ঠা','শ্ৰেণীসমূহ','সৃষ্টি কৰক','সংগ্ৰহ','প্ৰ’ফাইল','সন্ধান কৰক...','জনপ্ৰিয় টেমপ্লেট','সকলো শ্ৰেণী','আপোনাৰ ভাষা বাছনি কৰক','ভাষা সংৰক্ষণ কৰক','আগবাঢ়ক','ছেটিংছ','ভাষা','প্ৰিয়','মোৰ সৃষ্টি','মোৰ উক্তি','শ্বেয়াৰ','সম্পাদনা','মচি পেলাওক','ইয়াত একো নাই।','উক্তিৰ ভাষা','এই ভাষাত বিষয়বস্তু নাই; মূল ভাষা দেখুওৱা হৈছে।','☀️ সুপ্ৰভাত!','আজিৰ দিনটো সুন্দৰ কৰক','✨ আজিৰ বিশেষ উক্তি','🎨 সম্পাদনা / কাষ্টমাইজ','WhatsApp শ্বেয়াৰ','আপোনাৰ সৃষ্টিশীল প্ৰ’ফাইল','এপ শ্বেয়াৰ কৰক','ৰেটিং আৰু গোপনীয়তা','গোপনীয়তা আৰু তথ্য'],
+ur:['ہوم','زمرے','بنائیں','مجموعہ','پروفائل','تلاش کریں...','مقبول ٹیمپلیٹس','تمام زمرے','اپنی زبان منتخب کریں','زبان محفوظ کریں','جاری رکھیں','ترتیبات','زبان','پسندیدہ','میری تخلیقات','میرے اقوال','شیئر','ترمیم','حذف','یہاں کچھ نہیں ہے۔','اقوال کی زبان','اس زبان میں مواد دستیاب نہیں؛ اصل زبان دکھائی جا رہی ہے۔','☀️ صبح بخیر!','آج کا دن خوبصورت بنائیں','✨ آج کا خاص قول','🎨 ترمیم / حسبِ ضرورت','WhatsApp پر شیئر','آپ کا تخلیقی پروفائل','ایپ شیئر کریں','درجہ بندی اور رازداری','رازداری اور ڈیٹا'],
+sa:['मुखपृष्ठम्','वर्गाः','निर्मीयताम्','संग्रहः','परिचयः','अन्वेषणम्...','लोकप्रियाः प्रारूपाः','सर्वे वर्गाः','स्वभाषां चिनुत','भाषां रक्षतु','अग्रे गच्छतु','व्यवस्थाः','भाषा','प्रियाणि','मम रचनाः','मम सूक्तयः','विभजतु','सम्पादयतु','अपनयतु','अत्र किमपि नास्ति।','सूक्तेः भाषा','अस्यां भाषायां सामग्री नास्ति; मूलभाषा दृश्यते।','☀️ सुप्रभातम्!','अद्यतनं दिनं सुन्दरं कुरुत','✨ अद्यतनं विशेषसूक्तम्','🎨 सम्पादयतु','WhatsApp द्वारा विभजतु','भवतः सृजनात्मकः परिचयः','अनुप्रयोगं विभजतु','मूल्याङ्कनं गोपनीयता च','गोपनीयता दत्तांशश्च'],
+ne:['गृह','वर्गहरू','बनाउनुहोस्','सङ्ग्रह','प्रोफाइल','खोज्नुहोस्...','लोकप्रिय टेम्प्लेट','सबै वर्गहरू','आफ्नो भाषा छान्नुहोस्','भाषा सुरक्षित गर्नुहोस्','अगाडि बढ्नुहोस्','सेटिङहरू','भाषा','मनपर्ने','मेरा सिर्जना','मेरा भनाइ','साझा','सम्पादन','मेटाउनुहोस्','यहाँ केही छैन।','उक्तिको भाषा','यो भाषामा सामग्री छैन; मूल भाषा देखाइएको छ।','☀️ शुभ प्रभात!','आजको दिन सुन्दर बनाउनुहोस्','✨ आजको विशेष भनाइ','🎨 सम्पादन / अनुकूलन','WhatsApp साझा','तपाईंको सिर्जनात्मक प्रोफाइल','एप साझा गर्नुहोस्','रेटिङ र गोपनीयता','गोपनीयता र डेटा'],
+kok:['मुख्य','वर्ग','तयार करात','संग्रह','प्रोफायल','सोदात...','लोकप्रिय नमुने','सगळे वर्ग','तुमची भास निवडात','भास जतन करात','फुडें वचात','सेटिंग्स','भास','आवडटे','म्हजीं निर्मिती','म्हजे सुविचार','वांटात','संपादन','काडून उडयात','हांगा कांय ना.','कोटाची भास','ह्या भाशेंत मजकूर ना; मूळ भास दाखयता.','☀️ शुभ सकाळ!','आजचो दीस सुंदर करात','✨ आयजचो खास सुविचार','🎨 संपादन / सानुकूल','WhatsApp वांटात','तुमचें क्रिएटिव्ह प्रोफायल','अॅप वांटात','रेटिंग आनी गोपनीयता','गोपनीयता आनी डेटा'],
+mai:['मुख्य','श्रेणी','बनाउ','संग्रह','प्रोफाइल','खोजू...','लोकप्रिय टेम्पलेट','सभ श्रेणी','अपन भाषा चुनू','भाषा सहेजू','आगू बढ़ू','सेटिंग','भाषा','पसंदीदा','हमर रचना','हमर सुविचार','साझा','संपादन','हटाउ','एतय किछु नहि।','कोट भाषा','एहि भाषामे सामग्री नहि; मूल भाषा देखाओल गेल अछि।','☀️ सुप्रभात!','आइ के दिन सुन्दर बनाउ','✨ आइ के विशेष सुविचार','🎨 संपादन / अनुकूलित','WhatsApp साझा','अहाँक रचनात्मक प्रोफाइल','ऐप साझा करू','रेटिंग आ गोपनीयता','गोपनीयता आ डेटा'],
+doi:['घर','श्रेणियां','बनाओ','संग्रह','प्रोफाइल','खोजो...','चलदे टेम्पलेट','सारियां श्रेणियां','अपनी भाशा चुनो','भाशा सेव करो','अग्गें बधो','सेटिंगां','भाशा','पसंदीदा','मेरी रचनां','मेरे विचार','साझा करो','सुधारो','मिटाओ','इत्थें किश नेईं।','कोट दी भाशा','इस भाशा च सामग्री नेईं; मूल भाशा दस्सी गेई ऐ।','☀️ शुभ सवेर!','अज्ज दा दिन सुंदर बनाओ','✨ अज्ज दा खास विचार','🎨 सुधारो / अनुकूलित करो','WhatsApp साझा','तुंदी रचनात्मक प्रोफाइल','ऐप साझा करो','रेटिंग ते निजता','निजता ते डेटा'],
+ks:['ہوم','زمرٕ','تخلیق','ذخیرہ','پروفایل','تلاش...','مقبول نمونے','تمام زمرٕ','پنٛنۍ زبان ژٲریو','زبان محفوظ کٔریو','جاری تھاویو','ترتیبات','زبان','پسندیدہ','میٲنی تخلیقات','میٲن اقوال','شیئر','ترمیم','حذف','یہتہِ کانٛہہ چھُ نَہ۔','اقوال زبان','یہِ زبانس منز مواد چھُ نَہ؛ اصل زبان چھِ دِکھاونہ۔','☀️ صبح بخیر!','آزُک دۄہ خوبصورت بناویو','✨ آزُک خاص قول','🎨 ترمیم / حسبِ ضرورت','WhatsApp شیئر','تُہند تخلیقی پروفائل','ایپ شیئر','درجہ بندی تہٕ رازداری','رازداری تہٕ ڈیٹا'],
+mni:['ꯍꯣꯝ','ꯀꯥꯏꯗꯥ','ꯁꯦꯝꯗꯣꯛ','ꯀꯂꯦꯛꯁꯟ','ꯄ꯭ꯔꯣꯐꯥꯏꯜ','ꯊꯤꯕ...','ꯇ꯭ꯔꯦꯟꯗꯤꯡ ꯇꯦꯝꯄ꯭ꯂꯦꯠ','ꯄꯨꯝꯅꯃꯛ ꯀꯥꯏꯗꯥ','ꯅꯍꯥꯛꯀꯤ ꯂꯣꯟ ꯈꯟꯕꯤꯌꯨ','ꯂꯣꯟ ꯊꯝꯕꯤꯌꯨ','ꯃꯈꯥ ꯆꯠꯊꯣ','ꯁꯦꯇꯤꯡꯁ','ꯂꯣꯟ','ꯄꯥꯃꯖꯕ','ꯑꯩꯒꯤ ꯁꯦꯝꯕ','ꯑꯩꯒꯤ ꯋꯥꯍꯩ','ꯌꯥꯅꯕ','ꯁꯣꯗꯣꯛꯄ','ꯃꯨꯠꯄ','ꯃꯐꯝ ꯑꯁꯤꯗ ꯑꯃꯠꯇ ꯂꯩꯇꯦ','ꯋꯥꯍꯩꯒꯤ ꯂꯣꯟ','ꯂꯣꯟ ꯑꯁꯤꯗ ꯃꯇꯦꯡ ꯂꯩꯇꯦ; ꯑꯔꯤꯕ ꯂꯣꯟ ꯎꯠꯂꯤ','☀️ ꯌꯥꯝꯅ ꯐꯖꯩ!','ꯅꯨꯃꯤꯠ ꯑꯁꯤ ꯐꯖꯅ ꯊꯝꯃꯨ','✨ ꯅꯪꯒꯤ ꯑꯌꯨꯛꯀꯤ ꯋꯥꯍꯩ','🎨 ꯁꯣꯗꯣꯛ / ꯃꯃꯥꯡ','WhatsApp ꯌꯥꯅꯕ','ꯅꯪꯒꯤ ꯁꯦꯝꯕ ꯄ꯭ꯔꯣꯐꯥꯏꯜ','ꯑꯦꯞ ꯌꯥꯅꯕ','ꯔꯦꯇꯤꯡ ꯑꯃꯁꯨꯡ ꯄ꯭ꯔꯥꯏꯕꯦꯁꯤ','ꯄ꯭ꯔꯥꯏꯕꯦꯁꯤ ꯑꯃꯁꯨꯡ ꯗꯦꯇꯥ'],
+sat:['ᱚᱲᱟᱜ','ᱵᱷᱟᱜ','ᱵᱮᱱᱟᱣ','ᱡᱚᱢᱟ','ᱯᱨᱚᱯᱷᱟᱭᱤᱞ','ᱥᱮᱸᱫᱽᱨᱟ...','ᱞᱟᱦᱟᱱᱛᱤ ᱴᱮᱢᱯᱞᱮᱴ','ᱡᱚᱛᱚ ᱵᱷᱟᱜ','ᱟᱢᱟᱜ ᱯᱟᱹᱨᱥᱤ ᱵᱟᱪᱷᱟᱣ ᱢᱮ','ᱯᱟᱹᱨᱥᱤ ᱥᱟᱸᱪᱟᱣ ᱢᱮ','ᱞᱟᱦᱟ ᱥᱮᱱ ᱢᱮ','ᱥᱮᱴᱤᱝ','ᱯᱟᱹᱨᱥᱤ','ᱢᱚᱱᱯᱚᱥᱚᱱᱫ','ᱤᱧᱟᱜ ᱵᱮᱱᱟᱣ','ᱤᱧᱟᱜ ᱠᱚᱛᱷᱟ','ᱦᱟᱴᱤᱧ','ᱥᱚᱫᱚᱨ','ᱢᱮᱴᱟᱣ','ᱱᱚᱰᱮ ᱡᱟᱦᱟᱸᱱ ᱵᱟᱹᱱᱩᱜᱼᱟ।','ᱠᱚᱛᱷᱟ ᱯᱟᱹᱨᱥᱤ','ᱱᱚᱶᱟ ᱯᱟᱹᱨᱥᱤᱨᱮ ᱡᱤᱱᱤᱥ ᱵᱟᱹᱱᱩᱜᱼᱟ; ᱢᱩᱞ ᱯᱟᱹᱨᱥᱤ ᱩᱫᱩᱜᱚᱜᱼᱟ।','☀️ ᱡᱚᱦᱟᱨ!','ᱱᱤᱛᱚᱜ ᱫᱤᱱ ᱨᱟᱥᱠᱟ ᱢᱮ','✨ ᱱᱤᱛᱚᱜ ᱠᱷᱟᱥ ᱠᱚᱛᱷᱟ','🎨 ᱥᱚᱫᱚᱨ / ᱥᱟᱡᱟᱣ','WhatsApp ᱦᱟᱴᱤᱧ','ᱟᱢᱟᱜ ᱥᱤᱨᱡᱚᱱ ᱯᱨᱚᱯᱷᱟᱭᱤᱞ','ᱮᱯ ᱦᱟᱴᱤᱧ','ᱢᱩᱞᱭᱟᱝᱠᱚᱱ ᱟᱨ ᱜᱚᱯᱚᱱᱤᱭᱟ','ᱜᱚᱯᱚᱱᱤᱭᱟ ᱟᱨ ᱰᱟᱴᱟ'],
+brx:['नाव','फोरबो','सोरजि','जमा','प्रफाइल','नागिर...','ट्रेन्डिं टेम्पलेट','गासै फोरबो','नोंथांनि राव सायख','रावखौ थिना दोन','सिगां थां','सेटिं','राव','मोजां मोननाय','आंनि सोरजिनाय','आंनि बुंथाइ','शेयर','सुधार','गायखां','बेयाव जायखि गैया।','बुंथाइनि राव','बे रावआव सामग्री गैया; गिबि रावखौ दिन्थिनाय जायो।','☀️ मोजां फुं!','दिनखौ मोजां खालाम','✨ दिननि गोदान बुंथाइ','🎨 सुधार / कस्टमाइज','WhatsApp शेयर','नोंथांनि सोरजिनाय प्रफाइल','एप शेयर खालाम','रेटिंग आरो प्राइभेसी','प्राइभेसी आरो डाटा'],
+sd:['گھر','زمرا','ٺاهيو','مجموعو','پروفائل','ڳوليو...','مشهور ٽيمپليٽ','سڀ زمرا','پنهنجي ٻولي چونڊيو','ٻولي محفوظ ڪريو','جاري رکو','سيٽنگون','ٻولي','پسنديده','منهنجون تخليقون','منهنجا قول','شيئر','ترميم','ختم ڪريو','هتي ڪجھ به ناهي.','قول جي ٻولي','هن ٻوليءَ ۾ مواد موجود ناهي؛ اصل ٻولي ڏيکاري پئي وڃي.','☀️ صبح جو سلام!','اڄ جو ڏينهن سهڻو بڻايو','✨ اڄ جو خاص قول','🎨 ترميم / ترتيب','WhatsApp شيئر','توهان جو تخليقي پروفائل','ايپ شيئر ڪريو','درجه بندي ۽ رازداري','رازداري ۽ ڊيٽا']
+};
+// Locale fallbacks: every locale has a complete dictionary; English is used for any future missing key.
+let appLocale=localStorage.getItem('sv_locale')||'hi';let pendingLocale=appLocale;let quoteLocale=localStorage.getItem('sv_quote_locale')||'hi';
+function tr(key){const i=TKEYS.indexOf(key),arr=TR[appLocale]||TR.en;return i>=0?(arr[i]||TR.en[i]):key}
+let languageReturn='profile';function openLanguagePicker(){languageReturn=document.querySelector('.screen.active')?.id==='home'?'home':'profile';pendingLocale=appLocale;renderLanguageList($('languageSearch')?.value||'');go('languageScreen')}
+function renderLanguageList(filter=''){const host=$('languageList');if(!host)return;const f=filter.toLocaleLowerCase();host.innerHTML=LANGS.filter(l=>(l[1]+' '+l[2]+' '+l[0]).toLocaleLowerCase().includes(f)).map(l=>`<div class="lang-row ${pendingLocale===l[0]?'selected':''}" role="radio" aria-checked="${pendingLocale===l[0]}" onclick="selectPendingLanguage('${l[0]}')"><div><div class="lang-native" lang="${l[0]}">${l[1]}</div><div class="lang-meta">${l[2]} · ${l[3]}</div></div><span class="lang-radio"></span></div>`).join('')||'<div class="empty">No language found / भाषा नहीं मिली</div>'}
+function selectPendingLanguage(code){pendingLocale=code;renderLanguageList($('languageSearch').value)}
+function saveSelectedLanguage(){appLocale=pendingLocale;localStorage.setItem('sv_locale',appLocale);applyLocale();$('languageSearch').value='';go(languageReturn==='home'?'home':'profile');toast(tr('saveLanguage')+' ✓')}
+function setQuoteLanguage(code){quoteLocale=code;localStorage.setItem('sv_quote_locale',code);renderHome();const native=LANGS.find(l=>l[0]===code)?.[1]||code;toast('Quote language: '+native)}
+function applyLocale(){const rtl=['ur','ks','sd'].includes(appLocale);document.documentElement.lang=appLocale;document.documentElement.dir=rtl?'rtl':'ltr';$('app').classList.toggle('rtl',rtl);$('greeting').textContent=tr('greeting');$('greetSub').textContent=tr('greetSub');$('langScreenTitle').textContent='🌐 '+tr('choose');$('langScreenHint').textContent=tr('choose');$('saveLanguageBtn').textContent=tr('saveLanguage');$('continueLanguageBtn').textContent=tr('continue')+' →';$('langValue').textContent=(LANGS.find(l=>l[0]===appLocale)?.[1]||appLocale)+'　›';
+ const nav=document.querySelectorAll('.nav-item');[tr('home'),tr('categories'),tr('collection'),tr('profile')].forEach((v,i)=>{if(nav[i])nav[i].lastElementChild.textContent=v});
+ document.querySelector('#home .section-head h2').textContent='🔥 '+tr('trending');document.querySelector('#categories .section-head h2').textContent='🔥 '+tr('allCategories');document.querySelector('#categories .page-title').textContent='✨ '+tr('categories');document.querySelector('#create .page-title').textContent='🎨 '+tr('create');document.querySelector('#collection .page-title').textContent=tr('collection');document.querySelector('#profile .page-title').textContent=tr('profile');document.querySelector('#profile .settings-label').textContent=tr('settings');
+ document.querySelector('#profile .setting:nth-of-type(1) b').textContent=tr('language');document.querySelector('#profile .setting:nth-of-type(2) b').textContent=tr('shareApp');document.querySelector('#profile .setting:nth-of-type(3) b').textContent=tr('privacy');
+ document.querySelectorAll('.filter').forEach((b,i)=>b.textContent=['✨ '+tr('collection'),'❤️ '+tr('favorites'),'🎨 '+tr('myEdits'),'🖼 '+tr('myQuotes')][i]);
+ $('quoteLangLabel').textContent=tr('quoteLanguage');$('homeSearch').placeholder=tr('search');$('categorySearch').placeholder=tr('search');$('collectionSearch').placeholder=tr('search');
+ renderQuick();renderCategories($('categorySearch').value);renderHome();renderCollection();
+}
+function populateQuoteLanguages(){const sel=$('quoteLanguage');sel.innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]} · ${l[2]}</option>`).join('');sel.value=quoteLocale}
+function getQuoteText(q){if(quoteLocale==='en')return q.en||q.hi; if(quoteLocale==='hi')return q.hi;return q.hi+'  ·  '+tr('fallback')}
+
+
+// Advanced Color Studio: generated 200+ swatches, live controls and persistent libraries.
+const COLOR_GROUPS={
+ 'Basic':['#000000','#202020','#404040','#606060','#808080','#A0A0A0','#C0C0C0','#E0E0E0','#FFFFFF','#FF0000','#00FF00','#0000FF','#FFFF00','#00FFFF','#FF00FF','#800000','#008000','#000080','#808000','#008080','#800080'],
+ 'Primary':['#D50000','#F44336','#FF1744','#2962FF','#1565C0','#2196F3','#00C853','#2E7D32','#00BFA5','#FFD600','#FFC400','#FFAB00'],
+ 'Secondary':['#FF7043','#FF8A65','#AB47BC','#7E57C2','#5C6BC0','#26A69A','#66BB6A','#9CCC65','#D4E157','#FFCA28','#FFA726','#8D6E63'],
+ 'Pastel':['#FADADD','#F8C8DC','#FFD1DC','#FFE5B4','#FFF1C1','#D7F0E8','#CDE7F0','#D6D6F5','#E6D5F7','#E8F4D9','#F5E6CC','#EADCF8','#FCE1E4','#D8EEF2','#E5F3D5','#F7E9D7'],
+ 'Light':['#FFFDF5','#FFF8E7','#FFF3D6','#FDEBD0','#FCE4D6','#F8E1E7','#F3E5F5','#EDE7F6','#E3F2FD','#E0F7FA','#E0F2F1','#E8F5E9','#F1F8E9','#FFFDE7'],
+ 'Dark':['#090B10','#151827','#20243B','#263238','#37474F','#3E2723','#4A148C','#311B92','#1A237E','#0D47A1','#004D40','#1B5E20','#827717','#BF360C','#880E4F'],
+ 'Neon':['#39FF14','#CCFF00','#FFFF00','#FFEA00','#FF3131','#FF073A','#FF00FF','#FF1493','#00FFFF','#00F5FF','#7DF9FF','#7CFC00','#FF6EC7','#FE4EDA'],
+ 'Warm':['#7F1D1D','#991B1B','#B91C1C','#DC2626','#EA580C','#F97316','#FB923C','#F59E0B','#D97706','#B45309','#92400E','#78350F'],
+ 'Cool':['#082F49','#0C4A6E','#0369A1','#0284C7','#38BDF8','#0F766E','#0D9488','#14B8A6','#4338CA','#4F46E5','#6366F1','#818CF8'],
+ 'Nature':['#1B4332','#2D6A4F','#40916C','#52B788','#95D5B2','#A3B18A','#588157','#3A5A40','#606C38','#283618','#6B705C','#CB997E'],
+ 'Indian Festival':['#FF6F00','#FF8F00','#FFC107','#F9A825','#D84315','#C62828','#AD1457','#6A1B9A','#4527A0','#1565C0','#00838F','#2E7D32','#F4C430','#B8860B'],
+ 'Luxury Gold':['#3B2F0B','#6B4E16','#8C6A24','#A67C00','#C49A3A','#D4AF37','#E6BE8A','#F1D592','#F7E7B4','#B08D57','#CFB53B','#FFF1B8'],
+ 'Black & White':['#000000','#101010','#1C1C1C','#292929','#383838','#4A4A4A','#666666','#808080','#999999','#B3B3B3','#CCCCCC','#E6E6E6','#F5F5F5','#FFFFFF'],
+ 'Silver':['#43464B','#686C72','#858B92','#A7ADB4','#C0C5CC','#D7DCE2','#E8EAED','#F4F5F6','#9EA3A8','#BFC1C2']
+};
+const paletteState={bgGroup:'Basic',textGroup:'Basic',recent:JSON.parse(localStorage.getItem('sv_color_recent')||'[]'),favorites:JSON.parse(localStorage.getItem('sv_color_favs')||'[]'),combos:JSON.parse(localStorage.getItem('sv_color_combos')||'[]'),bg:'#fff1c5',text:'#8f492c',gradient:false,italic:false,bold:true};
+const colorHex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;
+function rgbToHex(v){const m=v.match(/\d{1,3}/g);if(!m||m.length<3)return null;const a=m.slice(0,3).map(Number);if(a.some(x=>x<0||x>255))return null;return '#'+a.map(x=>x.toString(16).padStart(2,'0')).join('')}
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return `RGB ${n>>16}, ${(n>>8)&255}, ${n&255}`}
+function hexToHsv(hex){const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}if(h<0)h+=360;return [Math.round(h),Math.round(max?d/max*100:0),Math.round(max*100)]}
+function hsvToHex(h,s,v){s/=100;v/=100;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];return '#'+[r,g,b].map(z=>Math.round((z+m)*255).toString(16).padStart(2,'0')).join('')}
+function syncHsvSliders(which,hex){const a=hexToHsv(hex);['Hue','Sat','Val'].forEach((k,i)=>{const el=$(which+k);if(el)el.value=a[i]})}
+function applyHsv(which){const hex=hsvToHex(Number($(which+'Hue').value),Number($(which+'Sat').value),Number($(which+'Val').value));which==='bg'?setBgColor(hex):setTextColor(hex)}
+
+function hexLum(hex){const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function contrastRatio(a,b){let x=hexLum(a),y=hexLum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function currentBgHex(){return paletteState.bg}
+function setBgColor(hex,addRecent=true){hex=colorHex(hex);if(!hex)return;paletteState.bg=hex;paletteState.gradient=false;$('livePreview').style.background=hex;$('livePreview').style.backgroundImage='none';$('bgColorPicker').value=hex;$('bgHex').value=hex.toUpperCase();$('bgRgb').value=hexRgb(hex);$('bgHexLabel').textContent=hex.toUpperCase();$('bgColorPreview').style.background=hex;syncHsvSliders('bg',hex);document.querySelectorAll('#bgPalette .palette-swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===hex));if(addRecent)rememberRecent(hex);updateContrast()}
+function setTextColor(hex,addRecent=true){hex=colorHex(hex);if(!hex)return;paletteState.text=hex;$('textColor').value=hex;$('textColorPicker').value=hex;$('textHex').value=hex.toUpperCase();$('textRgb').value=hexRgb(hex);$('textHexLabel').textContent=hex.toUpperCase();$('textColorPreview').style.background=hex;syncHsvSliders('text',hex);document.querySelectorAll('#textPalette .palette-swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===hex));updatePreview();if(addRecent)rememberRecent(hex);updateContrast()}
+function rememberRecent(hex){paletteState.recent=[hex,...paletteState.recent.filter(x=>x!==hex)].slice(0,24);localStorage.setItem('sv_color_recent',JSON.stringify(paletteState.recent));renderColorLibrary()}
+function rememberCurrentColor(which){const hex=which==='bg'?paletteState.bg:paletteState.text;if(!paletteState.favorites.includes(hex))paletteState.favorites.unshift(hex);paletteState.favorites=paletteState.favorites.slice(0,40);localStorage.setItem('sv_color_favs',JSON.stringify(paletteState.favorites));renderColorLibrary();toast('Favorite color saved')}
+function renderPaletteGroups(){['bg','text'].forEach(which=>{const tabs=$(which==='bg'?'bgPaletteTabs':'textPaletteTabs');tabs.innerHTML=Object.keys(COLOR_GROUPS).map(g=>`<button class="${g===paletteState[which+'Group']?'active':''}" onclick="selectPaletteGroup('${which}','${g}')">${g}</button>`).join('')});drawPalette('bg');drawPalette('text')}
+function selectPaletteGroup(which,g){paletteState[which+'Group']=g;$(which==='bg'?'bgPaletteTabs':'textPaletteTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===g));drawPalette(which)}
+function drawPalette(which){const group=paletteState[which+'Group'],host=$(which==='bg'?'bgPalette':'textPalette');const base=COLOR_GROUPS[group]||[];let shades=[...base]; // Expand every family into a broad, curated 200+ color library.
+ if(group==='Basic'||group==='Primary'||group==='Secondary'||group==='Pastel'||group==='Light'||group==='Dark'||group==='Neon'||group==='Warm'||group==='Cool'||group==='Nature'||group==='Indian Festival'||group==='Luxury Gold'||group==='Black & White'||group==='Silver'){
+   const anchors=base.slice();anchors.forEach(h=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);[.16,.32,.48,.64,.8].forEach(t=>{const mix=v=>Math.round(v+(255-v)*t).toString(16).padStart(2,'0');shades.push('#'+mix(r)+mix(g)+mix(b))});[.12,.24,.36].forEach(t=>{const mix=v=>Math.round(v*(1-t)).toString(16).padStart(2,'0');shades.push('#'+mix(r)+mix(g)+mix(b))})})
+ }
+ shades=[...new Set(shades)];host.innerHTML=shades.map(c=>`<button class="palette-swatch ${c===(which==='bg'?paletteState.bg:paletteState.text)?'selected':''}" style="background:${c}" data-color="${c}" title="${c}" aria-label="${c}" onclick="${which==='bg'?'setBgColor':'setTextColor'}('${c}')"></button>`).join('')}
+function updateGradient(){const c1=$('grad1').value,c2=$('grad2').value,c3=$('grad3').value,angle=$('gradientAngle').value,type=$('gradientType').value,stops=$('gradientStops').value;const colors=stops==='3'?[c1,c2,c3]:[c1,c2];const bg=type==='radial'?`radial-gradient(circle, ${colors.join(', ')})`:`linear-gradient(${angle}deg, ${colors.join(', ')})`;paletteState.gradient=true;$('livePreview').style.background=bg;$('livePreview').style.backgroundImage=bg;$('bgHexLabel').textContent='Gradient';$('bgColorPreview').style.background=bg;updateContrast()}
+function applyGradientPreset(name){const presets={sunset:['#ff9966','#ff5e62','#f9d423'],royal:['#141e30','#243b55','#6a3093'],festival:['#f7971e','#ffd200','#d4145a'],ocean:['#2193b0','#6dd5ed','#0f2027']};const c=presets[name];$('grad1').value=c[0];$('grad2').value=c[1];$('grad3').value=c[2];$('gradientStops').value='3';$('gradientType').value=name==='royal'?'linear':'linear';$('gradientAngle').value=135;updateGradient();toast('Gradient applied')}
+function syncColorInputs(type,source){const isBg=type==='bg',hexId=isBg?'bgHex':'textHex',pickerId=isBg?'bgColorPicker':'textColorPicker',rgbId=isBg?'bgRgb':'textRgb';let value=source==='rgb'?rgbToHex($(rgbId).value):source==='picker'?$(pickerId).value:colorHex($(hexId).value.trim());if(!value){$(hexId).style.borderColor='#d44';return}$(hexId).style.borderColor='';isBg?setBgColor(value):setTextColor(value)}
+function renderColorLibrary(){const paint=(id,arr)=>$(id).innerHTML=arr.length?arr.map(c=>`<button class="palette-swatch" style="background:${c}" title="${c}" onclick="${id==='recentColors'?'setBgColor':'setTextColor'}('${c}')"></button>`).join(''):'<small class="subtle">No colors yet</small>';paint('recentColors',paletteState.recent);paint('favoriteColors',paletteState.favorites);$('savedCombos').innerHTML=paletteState.combos.map((c,i)=>`<div class="combo-item"><div class="combo-dots"><i style="background:${c.bg}"></i><i style="background:${c.text}"></i><i style="background:${c.third}"></i></div><span>${c.bg.toUpperCase()} / ${c.text.toUpperCase()}</span><button onclick="applySavedCombo(${i})">Apply</button><button onclick="deleteSavedCombo(${i})">×</button></div>`).join('')}
+function saveColorCombo(){const combo={bg:paletteState.bg,text:paletteState.text,third:$('grad2').value};paletteState.combos.unshift(combo);paletteState.combos=paletteState.combos.slice(0,30);localStorage.setItem('sv_color_combos',JSON.stringify(paletteState.combos));renderColorLibrary();toast('Color combination saved')}
+function applySavedCombo(i){const c=paletteState.combos[i];if(c){setBgColor(c.bg);setTextColor(c.text);toast('Combination applied')}}function deleteSavedCombo(i){paletteState.combos.splice(i,1);localStorage.setItem('sv_color_combos',JSON.stringify(paletteState.combos));renderColorLibrary()}
+function updateContrast(){const note=$('contrastNote');if(!note)return;const bg=paletteState.bg||'#ffffff',ratio=contrastRatio(bg,paletteState.text);if(ratio<4.5){note.className='contrast-note warn';note.textContent=`⚠ Low contrast (${ratio.toFixed(1)}:1). Try ${hexLum(bg)>.42?'dark':'light'} text for better readability.`}else{note.className='contrast-note';note.textContent=`✓ Good contrast (${ratio.toFixed(1)}:1). Text is readable.`}}
+function toggleTextStyle(which){paletteState[which]=!paletteState[which];$('boldToggle').classList.toggle('active',paletteState.bold);$('italicToggle').classList.toggle('active',paletteState.italic);updatePreview()}
+function updatePreview(){const p=$('livePreview'),t=$('previewText');t.textContent=$('quoteInput').value||'आपका टेक्स्ट यहाँ दिखेगा';t.style.fontSize=$('fontSize').value+'px';t.style.color=paletteState.text||$('textColor').value;t.style.textAlign=$('textAlign').value;t.style.fontWeight=paletteState.bold?$('fontStyle').value:'400';t.style.fontStyle=paletteState.italic?'italic':'normal';t.style.fontFamily=`"${$('fontFamily')?.value||'Noto Sans Devanagari'}", "Noto Sans Devanagari", sans-serif`;t.style.lineHeight=$('lineSpacing')?.value||'1.5';t.style.letterSpacing=($('letterSpacing')?.value||0)+'px';t.style.opacity=($('textOpacity')?.value||100)/100;t.style.textShadow=$('textShadow').value;t.style.webkitTextStroke=`${$('outlineWidth')?.value||0}px ${$('textOutline')?.value||'#fff'}`;const bgOpacity=Number($('textBgOpacity')?.value||0)/100;t.style.background=bgOpacity?hexToRgba($('textBg').value,bgOpacity):'transparent';t.style.padding=bgOpacity?'12px 18px':'8px 12px';t.style.transform=`translateY(${(Number($('textPosition')?.value||50)-50)*3}px)`;p.style.textAlign=$('textAlign').value;updateContrast()}
+function hexToRgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+function customBg(bg,color){$('livePreview').style.background=bg;$('livePreview').style.backgroundImage=bg;setTextColor(color);paletteState.gradient=true}
+function setTheme(btn){activeTheme=btn.dataset.theme;document.querySelectorAll('#editorThemes .chip').forEach(x=>x.classList.toggle('active',x===btn));const map={'art-sun':'#fff1c5','art-night':'#171b42','art-orange':'#ffcf52','art-diya':'#fff1b8','art-blue':'#244d66','art-pink':'#a43e70'};setBgColor(map[activeTheme]||'#fff1c5');}
+function applyTheme(){const p=$('livePreview');p.className='preview '+activeTheme;p.style.background='';}
+function downloadDesign(){const text=$('quoteInput').value.trim();if(!text){toast('पहले टेक्स्ट लिखें');return}const canvas=document.createElement('canvas');canvas.width=2160;canvas.height=2700;const ctx=canvas.getContext('2d');const w=canvas.width,h=canvas.height;if(paletteState.gradient){const stops=$('gradientStops').value==='3'?[$('grad1').value,$('grad2').value,$('grad3').value]:[$('grad1').value,$('grad2').value];let g;if($('gradientType').value==='radial'){g=ctx.createRadialGradient(w/2,h/2,20,w/2,h/2,Math.max(w,h)*.72)}else{const angle=Number($('gradientAngle').value)*Math.PI/180,cx=w/2,cy=h/2,dx=Math.cos(angle)*w/2,dy=Math.sin(angle)*h/2;g=ctx.createLinearGradient(cx-dx,cy-dy,cx+dx,cy+dy)}stops.forEach((c,i)=>g.addColorStop(i/Math.max(1,stops.length-1),c));ctx.fillStyle=g}else ctx.fillStyle=paletteState.bg;ctx.fillRect(0,0,w,h);
+ const font=$('fontFamily').value||'Noto Sans Devanagari';const size=Number($('fontSize').value)*4.2;ctx.fillStyle=hexToRgba($('textBg').value,Number($('textBgOpacity').value)/100);if(Number($('textBgOpacity').value)>0){ctx.fillRect(150,250,w-300,h-500)}ctx.font=`${paletteState.italic?'italic ':''}${paletteState.bold?$('fontStyle').value:'400'} ${size}px "${font}", "Noto Sans Devanagari", sans-serif`;ctx.textAlign=$('textAlign').value;ctx.textBaseline='middle';ctx.direction=['ur','ks','sd'].includes(appLocale)?'rtl':'inherit';const align=$('textAlign').value,x=align==='left'?220:align==='right'?w-220:w/2,maxW=w-440;const words=text.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const lineH=size*Number($('lineSpacing').value||1.5),centerY=h*Number($('textPosition').value||50)/100,startY=centerY-(lines.length-1)*lineH/2;ctx.fillStyle=paletteState.text;ctx.globalAlpha=Number($('textOpacity').value||100)/100;ctx.shadowColor=$('textShadow').value==='none'?'transparent':'#0008';ctx.shadowBlur=$('textShadow').value==='none'?0:22;ctx.shadowOffsetY=8;ctx.lineWidth=Number($('outlineWidth').value||0)*4;ctx.strokeStyle=$('textOutline').value;lines.forEach((l,i)=>{const y=startY+i*lineH;if(ctx.lineWidth)ctx.strokeText(l,x,y);ctx.fillText(l,x,y)});ctx.globalAlpha=1;ctx.shadowColor='transparent';ctx.font='48px sans-serif';ctx.textAlign='center';ctx.fillStyle=paletteState.text;ctx.fillText('✦ SUVICHAR ✦',w/2,h-150);canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='suvichar-status-hq.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('High-resolution PNG downloaded')},'image/png')}
+function initColorStudio(){renderPaletteGroups();renderColorLibrary();setBgColor(paletteState.bg,false);setTextColor(paletteState.text,false);$('bgColorPicker').addEventListener('input',()=>syncColorInputs('bg','picker'));$('bgHex').addEventListener('change',()=>syncColorInputs('bg','hex'));$('bgRgb').addEventListener('change',()=>syncColorInputs('bg','rgb'));$('textColorPicker').addEventListener('input',()=>syncColorInputs('text','picker'));$('textHex').addEventListener('change',()=>syncColorInputs('text','hex'));$('textRgb').addEventListener('change',()=>syncColorInputs('text','rgb'));}
+
+
+// AI Photo & Quote Studio. Quote sets are locally generated from curated phrase banks;
+// actual image generation is only enabled when the user configures a secure backend.
+const SV_QUOTE_BANK = {
+ motivation:["सपने वही सच होते हैं जिनके लिए रोज़ मेहनत की जाती है।","हिम्मत रखो, रास्ते खुद बनने लगेंगे।","छोटे कदम भी बड़ी मंज़िल तक पहुँचाते हैं।","हार मानना नहीं, सीखकर आगे बढ़ना है।","खुद पर भरोसा रखो, शुरुआत यहीं से होती है।"],
+ success:["सफलता मेहनत और धैर्य का सुंदर परिणाम है।","हर दिन का प्रयास कल की जीत बनता है।","मंज़िल उन्हीं को मिलती है जो चलते रहते हैं।","सफलता का रास्ता अनुशासन से होकर जाता है।","अपनी तैयारी को अपनी पहचान बनाओ।"],
+ life:["जीवन हर दिन कुछ नया सिखाता है।","सुकून छोटी-छोटी खुशियों में छिपा होता है।","आज को बेहतर बनाओ, कल अपने आप सँवर जाएगा।","हर अनुभव जीवन की किताब का एक पन्ना है।","मुस्कुराकर जीना भी एक कला है।"],
+ love:["सच्चा प्यार शब्दों से नहीं, एहसास से पहचाना जाता है।","जहाँ सम्मान है, वहीं रिश्ता खूबसूरत है।","प्यार में अपनापन सबसे बड़ा तोहफ़ा है।","किसी की खुशी की वजह बनना भी मोहब्बत है।","दिल से जुड़े रिश्ते दूरी से कम नहीं होते।"],
+ friendship:["दोस्ती में हिसाब नहीं, साथ निभाया जाता है।","सच्चा दोस्त मुश्किल में पहचान आता है।","दोस्ती जीवन की सबसे प्यारी पूँजी है।","कुछ दोस्त परिवार से भी बढ़कर होते हैं।","यादें अच्छी हों तो दोस्ती हमेशा मुस्कुराती है।"],
+ attitude:["अपनी पहचान खुद बनाओ, भीड़ का हिस्सा मत बनो।","खामोशी भी कभी-कभी सबसे मजबूत जवाब होती है।","इरादे साफ़ हों तो अंदाज़ खुद खास बन जाता है।","सम्मान दो, लेकिन आत्मसम्मान कभी मत खोना।","मेरा मुकाबला मेरी कल की मेहनत से है।"],
+ family:["परिवार वह छाँव है जहाँ मन को सुकून मिलता है।","अपनों का साथ सबसे बड़ी दौलत है।","घर प्यार और विश्वास से बनता है।","परिवार की मुस्कान ही असली खुशी है।","रिश्तों को समय देना सबसे सुंदर निवेश है।"],
+ spiritual:["मन शांत हो तो हर राह आसान लगती है।","अच्छे कर्म ही सबसे सुंदर प्रार्थना हैं।","विश्वास रखो, हर सुबह नई आशा लाती है।","कृतज्ञता से मन में शांति आती है।","दया और प्रेम ही सच्ची साधना हैं।"],
+ morning:["हर सुबह एक नई उम्मीद लेकर आती है।","मुस्कुराइए, आज कुछ अच्छा होने वाला है।","नई सुबह, नए सपने और नई शुरुआत।","आपका दिन खुशियों और सफलता से भरा हो।","सकारात्मक सोच से दिन की शुरुआत करें।"],
+ work:["मेहनत का कोई विकल्प नहीं होता।","लगातार प्रयास ही हुनर को निखारता है।","काम ऐसा करो कि पहचान बन जाए।","आज की मेहनत कल का आत्मविश्वास है।","समय पर किया प्रयास बड़ी ताकत बनता है।"],
+ happiness:["खुशी बाँटने से और बढ़ती है।","मुस्कान छोटी हो सकती है, असर बड़ा होता है।","खुश रहने की वजह खुद बनिए।","संतोष में भी एक गहरी खुशी होती है।","आज की छोटी खुशी को महसूस कीजिए।"],
+ time:["समय की कद्र ही सफलता की शुरुआत है।","बीता हुआ समय लौटता नहीं, आज को संवारो।","सही समय का इंतज़ार नहीं, सही प्रयास करो।","हर पल एक नया अवसर लेकर आता है।","समय और विश्वास दोनों सोच-समझकर दीजिए।"]
+};
+const SV_EN_LINES = ["Believe in yourself and keep moving forward.","Small steps create remarkable journeys.","Patience and effort shape a brighter tomorrow.","Make today meaningful with a positive thought.","Your actions write the story of your future."];
+let svCurrentAiQuote = "आपकी सोच ही आपकी पहचान है।";
+let svPhotoObjectUrl = "";
+let svPhotoImage = null;
+function svGenerateQuote(){
+  const key=$('aiCategory').value, seeds=SV_QUOTE_BANK[key]||SV_QUOTE_BANK.motivation;
+  const n=Math.floor(Math.random()*50), base=seeds[n%seeds.length], suffixes=[""," यही आपकी ताकत है।"," और आगे बढ़ते रहिए।"," कभी मत भूलिए।"," से ही बदलाव आता है।"," को अपनी आदत बनाइए।"," हर दिन याद रखिए।"," यही असली जीत है।"," से नई राह खुलती है।"," और खुद पर विश्वास रखिए।"];
+  svCurrentAiQuote=base+(suffixes[Math.floor(n/seeds.length)]||"");
+  $('aiPhotoText').value=svCurrentAiQuote;
+  $('aiQuoteStatus').textContent=`${key} श्रेणी · सुझाव ${n+1}/50 · हिंदी`;
+  svUpdatePhotoPreview();
+}
+function svUseQuoteInMainEditor(){ $('quoteInput').value=svCurrentAiQuote||$('aiPhotoText').value; updatePreview(); go('create'); toast('सुविचार मुख्य एडिटर में भेज दिया गया'); }
+function svUpdatePhotoPreview(){
+  const p=$('aiPhotoPreview'); if(!p)return;
+  p.textContent=$('aiPhotoText').value||svCurrentAiQuote;
+  p.style.fontSize=$('aiTextSize').value+'px';
+  p.style.filter=`brightness(${$('aiBrightness').value}%) contrast(${$('aiContrast').value}%)`;
+  p.style.backgroundSize=`${$('aiZoom').value}%`;
+  if(svPhotoObjectUrl) p.style.backgroundImage=`linear-gradient(#0005,#0005),url("${svPhotoObjectUrl}")`;
+  else p.style.backgroundImage='linear-gradient(135deg,#171b3a,#8e4c54)';
+}
+function svClearPhoto(){ if(svPhotoObjectUrl)URL.revokeObjectURL(svPhotoObjectUrl);svPhotoObjectUrl='';svPhotoImage=null;svUpdatePhotoPreview();toast('फोटो हटा दी गई');}
+function svSaveAiEndpoint(){const v=$('svAiEndpoint').value.trim();if(v){try{new URL(v);localStorage.setItem('sv_ai_endpoint',v);$('aiPhotoStatus').textContent='Backend endpoint इस डिवाइस पर सेव हो गया। अब AI फोटो बनाने की कोशिश कर सकते हैं।';}catch(e){$('aiPhotoStatus').textContent='कृपया सही HTTPS endpoint डालें।';}}else{$('aiPhotoStatus').textContent='पहले अपना secure backend endpoint डालें।';}}
+async function svRequestAiPhoto(){
+ const endpoint=$('svAiEndpoint').value.trim()||localStorage.getItem('sv_ai_endpoint')||'';
+ if(!endpoint){$('aiPhotoStatus').textContent='AI फोटो जनरेशन अभी कनेक्ट नहीं है। पहले अपना secure backend endpoint जोड़ें।';return;}
+ try{const u=new URL(endpoint);if(u.protocol!=='https:')throw new Error('सुरक्षा के लिए HTTPS endpoint जरूरी है।');
+ $('aiPhotoStatus').textContent='AI फोटो अनुरोध भेजा जा रहा है…';
+ const category=$('aiCategory').selectedOptions[0].text;
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category,prompt:`Create a beautiful vertical 9:16 background image for an Indian quote/status poster. Theme: ${category}. No text, no watermark.`,aspectRatio:'9:16'})});
+ if(!res.ok)throw new Error(`Backend error: ${res.status}`);
+ const data=await res.json();if(!data.imageUrl)throw new Error('Backend response में imageUrl नहीं मिला।');
+ const img=new Image();img.onload=()=>{if(svPhotoObjectUrl)URL.revokeObjectURL(svPhotoObjectUrl);svPhotoObjectUrl=data.imageUrl;svPhotoImage=img;svUpdatePhotoPreview();$('aiPhotoStatus').textContent='AI फोटो प्राप्त हो गई। अब पोस्टर डाउनलोड कर सकते हैं।';};img.onerror=()=>{$('aiPhotoStatus').textContent='मिली हुई imageUrl खुल नहीं सकी। Backend response जाँचें।'};img.src=data.imageUrl;
+ }catch(e){$('aiPhotoStatus').textContent='AI जनरेशन नहीं हो पाई: '+e.message;}
+}
+function svExportPhotoPoster(){
+ const text=$('aiPhotoText').value.trim();if(!text){toast('पहले सुविचार लिखें');return;}
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const draw=()=>{
+   if(svPhotoImage){const iw=svPhotoImage.naturalWidth,ih=svPhotoImage.naturalHeight,scale=Math.max(c.width/iw,c.height/ih)*Number($('aiZoom').value)/100,sw=c.width/scale,sh=c.height/scale,sx=(iw-sw)/2,sy=(ih-sh)/2;x.filter=`brightness(${$('aiBrightness').value}%) contrast(${$('aiContrast').value}%)`;x.drawImage(svPhotoImage,sx,sy,sw,sh,0,0,c.width,c.height);x.filter='none';}
+   else{const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#171b3a');g.addColorStop(1,'#a64d36');x.fillStyle=g;x.fillRect(0,0,1080,1920);}
+   const shade=x.createLinearGradient(0,0,0,1920);shade.addColorStop(0,'#0002');shade.addColorStop(.45,'#0008');shade.addColorStop(1,'#0005');x.fillStyle=shade;x.fillRect(0,0,1080,1920);
+   x.strokeStyle='#ffffff99';x.lineWidth=5;x.strokeRect(42,42,996,1836);
+   const size=Number($('aiTextSize').value)*2.5;x.font=`800 ${size}px "Noto Sans Devanagari", sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=16;
+   const words=text.split(/\s+/),lines=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>850&&line){lines.push(line);line=w}else line=test;}if(line)lines.push(line);
+   const lh=size*1.55,start=960-(lines.length-1)*lh/2;lines.forEach((l,i)=>x.fillText(l,540,start+i*lh));
+   x.shadowBlur=0;x.font='bold 34px sans-serif';x.fillText('✦ SUVICHAR ✦',540,1770);
+   c.toBlob(b=>{if(!b){toast('पोस्टर बन नहीं पाया');return;}const a=document.createElement('a');const u=URL.createObjectURL(b);a.href=u;a.download='suvichar-photo-poster.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);toast('फोटो पोस्टर डाउनलोड हो गया');},'image/png');
+ };
+ if(svPhotoImage&&svPhotoImage.complete)draw();else if(svPhotoImage){svPhotoImage.onload=draw;}else draw();
+}
+function svInitAiStudio(){
+ const ep=localStorage.getItem('sv_ai_endpoint');if(ep)$('svAiEndpoint').value=ep;
+ ['aiZoom','aiBrightness','aiContrast','aiTextSize','aiPhotoText'].forEach(id=>$(id).addEventListener('input',svUpdatePhotoPreview));
+ $('aiPhotoUpload').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('कृपया image file चुनें');return;}if(svPhotoObjectUrl)URL.revokeObjectURL(svPhotoObjectUrl);svPhotoObjectUrl=URL.createObjectURL(f);svPhotoImage=new Image();svPhotoImage.onload=svUpdatePhotoPreview;svPhotoImage.src=svPhotoObjectUrl;});
+ svUpdatePhotoPreview();
+}
+
+
+const SVDB='suvichar_designs_v2';let svImageData='',svCurrentId=null,svItalic=false,svCropMode=false;
+function svDB(){return new Promise((ok,no)=>{const r=indexedDB.open(SVDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
+async function svPut(d){const db=await svDB();return new Promise((ok,no)=>{const t=db.transaction('items','readwrite');t.objectStore('items').put(d);t.oncomplete=()=>{db.close();ok(true)};t.onerror=()=>{db.close();no(t.error)};});}
+async function svGetAll(){try{const db=await svDB();return await new Promise((ok,no)=>{const r=db.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{db.close();ok(r.result||[])};r.onerror=()=>no(r.error);});}catch(e){return [];}}
+async function svDeleteDB(id){try{const db=await svDB();return await new Promise(ok=>{const t=db.transaction('items','readwrite');t.objectStore('items').delete(id);t.oncomplete=()=>{db.close();ok(true)};t.onerror=()=>{db.close();ok(false)};});}catch(e){return false;}}
+function svFileData(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f);});}
+function svColors(){return ({premium:['#18233f','#b48a47','#fff4d6'],minimal:['#eee8dd','#c9b99d','#242424'],festive:['#4b183c','#dc9638','#fff3d8'],nature:['#153d32','#78966d','#fff8df'],bold:['#111827','#ed5938','#fff'],romantic:['#642d4b','#d77b9b','#fff2f5']})[$('aiDesignStyle').value];}
+async function svCreateDesign(){
+ const text=$('aiPhotoText').value.trim();if(!text){toast('पहले सुविचार लिखें');return;}
+ const btn=$('aiCreateButton');btn.disabled=true;btn.textContent='डिजाइन तैयार हो रहा है…';
+ try{
+  const f=$('aiPhotoUpload').files[0];if(f)svImageData=await svFileData(f);
+  let aiWorked=false,ep=$('aiBackendEndpoint').value.trim()||localStorage.getItem('sv_ai_endpoint')||'';if(ep)localStorage.setItem('sv_ai_endpoint',ep);
+  if(ep){try{const u=new URL(ep);if(u.protocol!=='https:')throw Error('HTTPS endpoint जरूरी है');const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:$('aiCategory').value,quote:text,language:$('aiQuoteLanguage').value,style:$('aiDesignStyle').value,prompt:'Create a vertical 9:16 background image, no text or watermark.',aspectRatio:'9:16'})});if(!r.ok)throw Error('Backend HTTP '+r.status);const data=await r.json();if(data.imageUrl){const im=new Image();im.crossOrigin='anonymous';im.src=data.imageUrl;await new Promise((a,b)=>{im.onload=a;im.onerror=b});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);svImageData=c.toDataURL('image/jpeg',.94);aiWorked=true;}}catch(e){$('aiCreateStatus').textContent='AI backend उपलब्ध नहीं: '+e.message+' लोकल डिजाइन तैयार किया गया।';}}
+  const colors=svColors();$('quoteInput').value=text;$('editorLang').value=$('aiQuoteLanguage').value==='en'?'English':'हिंदी';$('textColor').value=colors[2];$('fontSize').value=25;$('textAlign').value='center';$('fontStyle').value='800';$('unifiedFont').value='Noto Sans Devanagari';$('unifiedWeight').value='800';
+  svCurrentId=null;svItalic=false;svCropMode=false;svResetControls();
+  const p=$('livePreview');p.style.backgroundImage=svImageData?`linear-gradient(#0002,#0002),url("${svImageData}")`:'';p.style.background=svImageData?'':`linear-gradient(135deg,${colors[0]},${colors[1]})`;p.style.backgroundSize='cover';svApplyEditor();updatePreview();go('create');
+  $('aiCreateStatus').textContent=aiWorked?'AI backend से background प्राप्त हुआ। अब डिजाइन एडिट करें।':'डिवाइस टेम्पलेट/आपकी फोटो से डिजाइन तैयार है। वास्तविक AI फोटो जनरेशन के लिए secure backend कनेक्ट करें।';
+ }catch(e){$('aiCreateStatus').textContent='डिजाइन तैयार नहीं हुआ: '+e.message;}finally{btn.disabled=false;btn.textContent='✨ AI से डिजाइन बनाएं';}
+}
+function svResetControls(){['unifiedOpacity','unifiedBrightness','unifiedContrast','unifiedSaturation','unifiedZoom'].forEach(id=>$(id).value=100);$('unifiedPosition').value=50;$('unifiedLine').value=1.5;$('unifiedLetter').value=0;$('unifiedRotation').value=0;$('unifiedOutline').value=0;}
+function svApplyEditor(){const t=$('previewText'),p=$('livePreview');t.style.fontFamily=$('unifiedFont').value+', "Noto Sans Devanagari", sans-serif';t.style.fontWeight=$('unifiedWeight').value;t.style.letterSpacing=$('unifiedLetter').value+'px';t.style.lineHeight=$('unifiedLine').value;t.style.opacity=$('unifiedOpacity').value/100;t.style.transform=`translateY(${(Number($('unifiedPosition').value)-50)*3}px)`;t.style.webkitTextStroke=Number($('unifiedOutline').value)?$('unifiedOutline').value+'px #222':'0 transparent';t.style.fontStyle=svItalicState?'italic':'normal';p.style.filter=`brightness(${$('unifiedBrightness').value}%) contrast(${$('unifiedContrast').value}%) saturate(${$('unifiedSaturation').value}%)`;p.style.backgroundSize=$('unifiedZoom').value+'%';}
+function svToggleItalic(){svItalicState=!svItalicState;svApplyEditor();}
+function svCrop(){svCropMode=!svCropMode;$('livePreview').style.backgroundSize=svCropMode?'cover':'contain';}
+function svRecord(id){return {id:id||'sv_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),text:$('quoteInput').value,hi:$('quoteInput').value,type:'design',createdAt:Date.now(),savedAt:Date.now(),imageData:svImageData,language:$('editorLang').value,quoteLanguage:$('aiQuoteLanguage').value,category:$('aiCategory').value,style:$('aiDesignStyle').value,theme:activeTheme,color:$('textColor').value,bg:paletteState.bg,gradient:paletteState.gradient,grad1:$('grad1').value,grad2:$('grad2').value,grad3:$('grad3').value,gradientType:$('gradientType').value,gradientAngle:$('gradientAngle').value,gradientStops:$('gradientStops').value,size:$('fontSize').value,align:$('textAlign').value,weight:$('unifiedWeight').value,fontFamily:$('unifiedFont').value,letterSpacing:$('unifiedLetter').value,lineSpacing:$('unifiedLine').value,opacity:$('unifiedOpacity').value,position:$('unifiedPosition').value,brightness:$('unifiedBrightness').value,contrast:$('unifiedContrast').value,saturation:$('unifiedSaturation').value,zoom:$('unifiedZoom').value,rotation:$('unifiedRotation').value,outline:$('unifiedOutline').value,italic:svItalicState,crop:svCropMode,favorite:false};}
+async function svSave(asNew=false){if(!$('quoteInput').value.trim()){toast('पहले टेक्स्ट लिखें');return;}const old=svCurrentId&&!asNew?designs.find(d=>d.id===svCurrentId):null;const d=svRecord(old?old.id:null);if(old){d.createdAt=old.createdAt;d.favorite=old.favorite;}try{await svPut(d);designs=designs.filter(x=>x.id!==d.id);designs.unshift(d);persist();svCurrentId=d.id;$('svSaveStatus').textContent='डिजाइन IndexedDB में सेव हो गया।';toast(old?'डिजाइन अपडेट हुआ':'डिजाइन सेव हुआ');renderCollection();}catch(e){$('svSaveStatus').textContent='सेव विफल: '+e.message;toast('डिजाइन सेव नहीं हुआ');}}
+async function svHydrate(){const rows=await svGetAll();if(rows.length){const ids=new Set(rows.map(x=>x.id));designs=[...rows,...designs.filter(x=>!ids.has(x.id))];persist();}}
+function svRestore(d){$('quoteInput').value=d.text||'';$('textColor').value=d.color||'#8f492c';$('fontSize').value=d.size||25;$('textAlign').value=d.align||'center';$('fontStyle').value=d.weight||800;$('editorLang').value=d.language||'हिंदी';$('aiQuoteLanguage').value=d.quoteLanguage||'hi';$('aiCategory').value=d.category||'motivation';$('aiDesignStyle').value=d.style||'premium';$('unifiedFont').value=d.fontFamily||'Noto Sans Devanagari';$('unifiedWeight').value=d.weight||800;$('unifiedLetter').value=d.letterSpacing||0;$('unifiedLine').value=d.lineSpacing||1.5;$('unifiedOpacity').value=d.opacity||100;$('unifiedPosition').value=d.position||50;$('unifiedBrightness').value=d.brightness||100;$('unifiedContrast').value=d.contrast||100;$('unifiedSaturation').value=d.saturation||100;$('unifiedZoom').value=d.zoom||100;$('unifiedRotation').value=d.rotation||0;$('unifiedOutline').value=d.outline||0;svImageData=d.imageData||'';svCurrentId=d.id;svItalicState=!!d.italic;svCropMode=!!d.crop;activeTheme=d.theme||'art-sun';applyTheme();$('livePreview').style.backgroundImage=svImageData?`linear-gradient(#0002,#0002),url("${svImageData}")`:'';svApplyEditor();updatePreview();go('create');}
+function svAdjust(id){const d=designs.find(x=>x.id===id);if(d)svRestore(d);}
+function svCard(d){const bg=d.imageData?`background-image:linear-gradient(#0004,#0004),url('${d.imageData}')`:'background-image:linear-gradient(135deg,#18233f,#b48a47)';return `<article class="design-card-v2"><div class="design-thumb" style="${bg}">${escapeHtml(d.text||'')}</div><div class="design-meta"><b>${escapeHtml((d.text||'').slice(0,55))}</b><br><small>${new Date(d.savedAt||d.createdAt).toLocaleDateString()}</small></div><div class="design-actions"><button onclick="svFavorite('${d.id}')">${d.favorite?'❤️':'♡'}</button><button onclick="svDownloadSaved('${d.id}')">⬇ Download</button><button onclick="svAdjust('${d.id}')">🎨 Adjust Again</button><button onclick="svDelete('${d.id}')">🗑 Delete</button></div></article>`;}
+function renderCollection(){const term=($('collectionSearch').value||'').toLowerCase(),sort=$('collectionSort')?.value||'newest';let arr=designs.filter(d=>(d.text||'').toLowerCase().includes(term));if(collectionFilter==='favorites')arr=arr.filter(d=>d.favorite);if(collectionFilter==='quotes')arr=[];arr.sort((a,b)=>sort==='oldest'?(a.createdAt||0)-(b.createdAt||0):(b.savedAt||0)-(a.savedAt||0));$('collectionGrid').innerHTML=arr.length?arr.map(svCard).join(''):'<div class="empty" style="grid-column:1/-1">अभी कोई डिजाइन सेव नहीं है।</div>';}
+async function svFavorite(id){const d=designs.find(x=>x.id===id);if(!d)return;d.favorite=!d.favorite;await svPut(d);persist();renderCollection();}
+async function svDelete(id){if(!confirm('क्या आप यह डिजाइन हटाना चाहते हैं?'))return;designs=designs.filter(x=>x.id!==id);await svDeleteDB(id);persist();renderCollection();toast('डिजाइन हटा दिया गया');}
+function svCanvas(d){return new Promise(async(resolve,reject)=>{try{const c=document.createElement('canvas');c.width=2160;c.height=3840;const x=c.getContext('2d');if(d.imageData){const im=new Image();im.src=d.imageData;await new Promise((a,b)=>{im.onload=a;im.onerror=b});const sc=Math.max(c.width/im.width,c.height/im.height)*(Number(d.zoom||100)/100);x.save();x.translate(c.width/2,c.height/2);x.rotate((Number(d.rotation)||0)*Math.PI/180);x.filter=`brightness(${d.brightness||100}%) contrast(${d.contrast||100}%) saturate(${d.saturation||100}%)`;x.drawImage(im,-im.width*sc/2,-im.height*sc/2,im.width*sc,im.height*sc);x.restore();}else{const g=x.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#18233f');g.addColorStop(1,'#b48a47');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);}x.fillStyle='#0004';x.fillRect(0,0,c.width,c.height);x.font=`${d.italic?'italic ':''}${d.weight||800} ${(Number(d.size)||25)*4.5}px "${d.fontFamily||'Noto Sans Devanagari'}",sans-serif`;x.fillStyle=d.color||'#fff';x.globalAlpha=(Number(d.opacity)||100)/100;x.textAlign=d.align||'center';x.textBaseline='middle';x.shadowColor='#0009';x.shadowBlur=24;const words=(d.text||'').split(/\\s+/),lines=[];let line='';for(const w of words){const q=line?line+' '+w:w;if(x.measureText(q).width>1700&&line){lines.push(line);line=w;}else line=q;}if(line)lines.push(line);const size=(Number(d.size)||25)*4.5,lh=size*(Number(d.lineSpacing)||1.5),cy=c.height*(Number(d.position)||50)/100,xx=d.align==='left'?240:d.align==='right'?c.width-240:c.width/2;lines.forEach((v,i)=>x.fillText(v,xx,cy+(i-(lines.length-1)/2)*lh));c.toBlob(b=>b?resolve(b):reject(Error('PNG export failed')),'image/png');}catch(e){reject(e);}});}
+function svDownload(){const d=svRecord(svCurrentId);svCanvas(d).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='suvichar-design.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}).catch(e=>toast('Export error: '+e.message));}
+function svDownloadSaved(id){const d=designs.find(x=>x.id===id);if(d)svCanvas(d).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='suvichar-design.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);});}
+function svInit(){if($('aiPhotoUpload'))$('aiPhotoUpload').addEventListener('change',async e=>{if(e.target.files[0]){svImageData=await svFileData(e.target.files[0]);$('aiPhotoPreview').style.backgroundImage=`url("${svImageData}")`;}});$('aiPhotoText').addEventListener('input',()=>{$('aiPhotoPreview').textContent=$('aiPhotoText').value;});svApplyEditor();svHydrate();}
+
+
+loadDesign=function(id){const d=designs.find(x=>String(x.id)===String(id));if(d)svRestore(d);};
+deleteItem=function(type,id){if(type==='design')svDelete(String(id));else{favorites=favorites.filter(x=>x!==Number(id));persist();renderCollection();}};
+
+function init(){renderQuick();renderHome();renderCategories();$('profileName').textContent=localStorage.getItem('sv_name')||'आपका नाम';updatePreview();if('serviceWorker' in navigator){}}
+init();initColorStudio();svInit();populateQuoteLanguages();applyLocale();if(!localStorage.getItem('sv_locale_seen')){localStorage.setItem('sv_locale_seen','1');languageReturn='home';openLanguagePicker()}
+</script>
+</body>
+</html>
